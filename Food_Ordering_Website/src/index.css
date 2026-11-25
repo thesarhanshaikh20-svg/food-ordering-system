@@ -1,0 +1,17 @@
+body {
+  background-color: #f8f9fa;
+}
+
+.nav-link:hover {
+  color: #ffc107 !important;
+  transition: 0.3s;
+}
+
+.card {
+  border: none;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}

@@ -1,0 +1,167 @@
+/* HERO SECTION */
+
+.hero-section {
+  background: linear-gradient(135deg, #ff6b35, #ff9f1c);
+  color: #fff;
+  padding: 100px 0;
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.hero-title span {
+  display: block;
+  color: #ffe066;
+}
+
+.hero-text {
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+  max-width: 550px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.hero-buttons .btn {
+  padding: 12px 30px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.hero-image {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 25px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  transition: all 0.4s ease;
+}
+
+.hero-image:hover {
+  transform: scale(1.05);
+}
+
+/* SECTION TITLE */
+
+.section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 40px;
+  color: #333;
+}
+
+/* CATEGORY CARD */
+
+.category-card {
+  background: #fff;
+  padding: 25px;
+  text-align: center;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-8px);
+}
+
+.category-card h1 {
+  font-size: 3rem;
+}
+
+/* FEATURES SECTION */
+
+.features-section {
+  background: #f8f9fa;
+  padding: 80px 0;
+}
+
+.feature-card {
+  background: #fff;
+  padding: 30px;
+  text-align: center;
+  border-radius: 15px;
+  height: 100%;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+}
+
+.feature-card h1 {
+  font-size: 3rem;
+}
+
+.feature-card h4 {
+  color: #ff6b35;
+}
+
+/* STATS SECTION */
+
+.stats-section {
+  background: #222;
+  color: #fff;
+  padding: 80px 0;
+}
+
+.stats-section h2 {
+  color: #ffc107;
+  font-weight: bold;
+}
+
+/* CTA SECTION */
+
+.cta-section {
+  background: linear-gradient(135deg, #ff6b35, #ff9f1c);
+  color: #fff;
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.cta-section h2 {
+  margin-bottom: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .hero-section {
+    text-align: center;
+    padding: 60px 0;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .hero-image {
+    margin-top: 30px;
+  }
+}

@@ -1,0 +1,106 @@
+/* =========================
+   MODERN NAVBAR
+========================= */
+
+.navbar {
+  padding: 14px 0;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.navbar-brand {
+  letter-spacing: 1px;
+  transition: 0.3s;
+}
+
+.navbar-brand:hover {
+  transform: scale(1.05);
+}
+
+.nav-link {
+  font-weight: 500;
+  position: relative;
+  transition: 0.3s;
+}
+
+.nav-link:hover {
+  color: #ffb703 !important;
+}
+
+/* Animated underline */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  left: 0;
+  bottom: 4px;
+  background-color: #ffb703;
+  transition: 0.3s;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+/* Login Button */
+.btn-outline-light {
+  transition: 0.3s;
+}
+
+.btn-outline-light:hover {
+  transform: translateY(-2px);
+}
+
+/* Register Button */
+.btn-warning,
+.btn-register {
+  transition: 0.3s;
+}
+
+.btn-warning:hover,
+.btn-register:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(255, 183, 3, 0.4);
+}
+
+/* Cart Badge */
+.badge {
+  font-size: 11px;
+  padding: 5px 7px;
+}
+
+/* User Icon */
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffb703;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.user-avatar:hover {
+  transform: scale(1.1);
+}
+
+/* Mobile Navbar */
+@media (max-width: 991px) {
+  .navbar-nav {
+    padding-top: 15px;
+    text-align: center;
+  }
+
+  .navbar-nav .btn {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .nav-link::after {
+    display: none;
+  }
+}
