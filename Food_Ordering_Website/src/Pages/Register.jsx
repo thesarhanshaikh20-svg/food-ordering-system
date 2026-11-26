@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
@@ -6,6 +8,74 @@ import Footer from "../Components/Footer";
 import "../Styles/Register.css";
 
 function Register() {
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+
+    if (
+      !formData.name ||
+      !formData.email ||
+      !formData.phone ||
+      !formData.password
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "Fill All Fields",
+      });
+      return;
+    }
+
+    const users =
+      JSON.parse(localStorage.getItem("users")) || [];
+
+    const userExists = users.find(
+      (user) => user.email === formData.email
+    );
+
+    if (userExists) {
+      Swal.fire({
+        icon: "error",
+        title: "User Already Exists",
+      });
+      return;
+    }
+
+    const newUser = {
+      ...formData,
+      role: "user",
+    };
+
+    users.push(newUser);
+
+    localStorage.setItem(
+      "users",
+      JSON.stringify(users)
+    );
+
+    Swal.fire({
+      icon: "success",
+      title: "Registration Successful",
+      text: "Please login to continue",
+    });
+
+    navigate("/login");
+  };
+
   return (
     <>
       <Navbar />
@@ -26,7 +96,7 @@ function Register() {
                   Join us and enjoy delicious food delivery
                 </p>
 
-                <form>
+                <form onSubmit={handleRegister}>
 
                   <div className="mb-3">
                     <label className="form-label">
@@ -35,8 +105,11 @@ function Register() {
 
                     <input
                       type="text"
+                      name="name"
                       className="form-control"
                       placeholder="Enter Full Name"
+                      value={formData.name}
+                      onChange={handleChange}
                     />
                   </div>
 
@@ -47,8 +120,11 @@ function Register() {
 
                     <input
                       type="email"
+                      name="email"
                       className="form-control"
                       placeholder="Enter Email"
+                      value={formData.email}
+                      onChange={handleChange}
                     />
                   </div>
 
@@ -59,8 +135,11 @@ function Register() {
 
                     <input
                       type="text"
+                      name="phone"
                       className="form-control"
                       placeholder="Enter Phone Number"
+                      value={formData.phone}
+                      onChange={handleChange}
                     />
                   </div>
 
@@ -71,8 +150,11 @@ function Register() {
 
                     <input
                       type="password"
+                      name="password"
                       className="form-control"
                       placeholder="Enter Password"
+                      value={formData.password}
+                      onChange={handleChange}
                     />
                   </div>
 

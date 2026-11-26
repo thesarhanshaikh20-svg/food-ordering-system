@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
@@ -6,6 +8,96 @@ import Footer from "../Components/Footer";
 import "../Styles/Login.css";
 
 function Login() {
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+
+    if (!formData.email || !formData.password) {
+      Swal.fire({
+        icon: "warning",
+        title: "Please Fill All Fields",
+      });
+      return;
+    }
+
+    /* Admin Login */
+
+    if (
+      formData.email === "admin@foodhub.com" &&
+      formData.password === "admin123"
+    ) {
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          name: "Admin",
+          email: formData.email,
+          role: "admin",
+        })
+      );
+
+      window.dispatchEvent(new Event("storage"));
+
+      Swal.fire({
+        icon: "success",
+        title: "Admin Login Successful",
+      });
+
+      navigate("/admin");
+      return;
+    }
+
+    /* User Login */
+
+    const users =
+      JSON.parse(localStorage.getItem("users")) || [];
+
+    const foundUser = users.find(
+      (user) =>
+        user.email === formData.email &&
+        user.password === formData.password
+    );
+
+    if (!foundUser) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid Email or Password",
+      });
+
+      return;
+    }
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify({
+        name: foundUser.name,
+        email: foundUser.email,
+        role: foundUser.role,
+      })
+    );
+
+    window.dispatchEvent(new Event("storage"));
+
+    Swal.fire({
+      icon: "success",
+      title: `Welcome ${foundUser.name}`,
+    });
+
+    navigate("/dashboard");
+  };
+
   return (
     <>
       <Navbar />
@@ -26,7 +118,7 @@ function Login() {
                   Login to continue ordering delicious food
                 </p>
 
-                <form>
+                <form onSubmit={handleLogin}>
 
                   <div className="mb-3">
                     <label className="form-label">
@@ -36,7 +128,10 @@ function Login() {
                     <input
                       type="email"
                       className="form-control"
+                      name="email"
                       placeholder="Enter Email"
+                      value={formData.email}
+                      onChange={handleChange}
                     />
                   </div>
 
@@ -48,7 +143,10 @@ function Login() {
                     <input
                       type="password"
                       className="form-control"
+                      name="password"
                       placeholder="Enter Password"
+                      value={formData.password}
+                      onChange={handleChange}
                     />
                   </div>
 
@@ -68,6 +166,16 @@ function Login() {
                     Register Here
                   </Link>
                 </p>
+
+                <hr />
+
+                <div className="text-center small">
+                  <strong>Admin Demo Login</strong>
+                  <br />
+                  admin@foodhub.com
+                  <br />
+                  admin123
+                </div>
 
               </div>
 

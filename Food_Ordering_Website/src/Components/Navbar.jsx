@@ -1,38 +1,79 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import "../Styles/Navbar.css";
 
+import "../Styles/Navbar.css";
 
 function Navbar() {
   const [cartCount, setCartCount] = useState(0);
+
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("user")) || null
+  );
+
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const updateCartCount = () => {
-      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const cart =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
       setCartCount(cart.length);
     };
 
-    updateCartCount();
+    const updateUser = () => {
+      setUser(
+        JSON.parse(localStorage.getItem("user")) || null
+      );
+    };
 
-    window.addEventListener("cartUpdated", updateCartCount);
+    updateCartCount();
+    updateUser();
+
+    window.addEventListener(
+      "cartUpdated",
+      updateCartCount
+    );
+
+    window.addEventListener(
+      "storage",
+      updateUser
+    );
 
     return () => {
-      window.removeEventListener("cartUpdated", updateCartCount);
+      window.removeEventListener(
+        "cartUpdated",
+        updateCartCount
+      );
+
+      window.removeEventListener(
+        "storage",
+        updateUser
+      );
     };
   }, []);
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) =>
+    location.pathname === path;
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+
+    setUser(null);
+
+    navigate("/login");
+  };
 
   return (
     <nav
       className="navbar navbar-expand-lg sticky-top shadow-sm"
       style={{
-        background: "linear-gradient(90deg, #111827, #1f2937)",
+        background:
+          "linear-gradient(90deg,#111827,#1f2937)",
       }}
     >
       <div className="container">
-        {/* Logo */}
+
         <Link
           className="navbar-brand fw-bold fs-3"
           to="/"
@@ -41,7 +82,6 @@ function Navbar() {
           🍔 FoodHub
         </Link>
 
-        {/* Mobile Toggle */}
         <button
           className="navbar-toggler border-0"
           type="button"
@@ -51,13 +91,19 @@ function Navbar() {
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        <div className="collapse navbar-collapse" id="navbarNav">
+        <div
+          className="collapse navbar-collapse"
+          id="navbarNav"
+        >
           <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
             <li className="nav-item">
               <Link
                 to="/"
                 className={`nav-link ${
-                  isActive("/") ? "text-warning fw-bold" : "text-light"
+                  isActive("/")
+                    ? "text-warning fw-bold"
+                    : "text-light"
                 }`}
               >
                 Home
@@ -68,7 +114,9 @@ function Navbar() {
               <Link
                 to="/menu"
                 className={`nav-link ${
-                  isActive("/menu") ? "text-warning fw-bold" : "text-light"
+                  isActive("/menu")
+                    ? "text-warning fw-bold"
+                    : "text-light"
                 }`}
               >
                 Menu
@@ -79,7 +127,9 @@ function Navbar() {
               <Link
                 to="/dashboard"
                 className={`nav-link ${
-                  isActive("/dashboard") ? "text-warning fw-bold" : "text-light"
+                  isActive("/dashboard")
+                    ? "text-warning fw-bold"
+                    : "text-light"
                 }`}
               >
                 Dashboard
@@ -90,20 +140,22 @@ function Navbar() {
               <Link
                 to="/my-orders"
                 className={`nav-link ${
-                  isActive("/my-orders") ? "text-warning fw-bold" : "text-light"
+                  isActive("/my-orders")
+                    ? "text-warning fw-bold"
+                    : "text-light"
                 }`}
               >
                 My Orders
               </Link>
             </li>
 
-            {/* Cart */}
             <li className="nav-item">
               <Link
                 to="/cart"
                 className="nav-link position-relative text-light"
               >
                 🛒 Cart
+
                 {cartCount > 0 && (
                   <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                     {cartCount}
@@ -112,46 +164,72 @@ function Navbar() {
               </Link>
             </li>
 
-            {/* Login */}
-            <li className="nav-item mt-2 mt-lg-0">
-              <Link
-                className="btn btn-outline-light rounded-pill px-3"
-                to="/login"
-              >
-                Login
-              </Link>
-            </li>
+            {/* Admin Only */}
 
-            {/* Register */}
-            <li className="nav-item mt-2 mt-lg-0">
-              <Link
-                className="btn rounded-pill px-3 fw-semibold"
-                style={{
-                  backgroundColor: "#ffb703",
-                  color: "#000",
-                }}
-                to="/register"
-              >
-                Register
-              </Link>
-            </li>
+            {user?.role === "admin" && (
+              <li className="nav-item">
+                <Link
+                  to="/admin"
+                  className={`nav-link ${
+                    isActive("/admin")
+                      ? "text-warning fw-bold"
+                      : "text-light"
+                  }`}
+                >
+                  Admin
+                </Link>
+              </li>
+            )}
 
-            {/* Admin */}
-            <li className="nav-item">
-              <Link
-                to="/admin"
-                className={`nav-link ${
-                  isActive("/admin") ? "text-warning fw-bold" : "text-light"
-                }`}
-              >
-                Admin
-              </Link>
-            </li>
+            {/* Not Logged In */}
 
-            {/* User Icon */}
-            <li className="nav-item ms-lg-2">
-              <span className="user-avatar">👤</span>
-            </li>
+            {!user && (
+              <>
+                <li className="nav-item">
+                  <Link
+                    className="btn btn-outline-light rounded-pill px-3"
+                    to="/login"
+                  >
+                    Login
+                  </Link>
+                </li>
+
+                <li className="nav-item">
+                  <Link
+                    className="btn rounded-pill px-3 fw-semibold"
+                    style={{
+                      backgroundColor: "#ffb703",
+                      color: "#000",
+                    }}
+                    to="/register"
+                  >
+                    Register
+                  </Link>
+                </li>
+              </>
+            )}
+
+            {/* Logged In */}
+
+            {user && (
+              <>
+                <li className="nav-item">
+                  <span className="text-light me-2">
+                    👤 {user.name}
+                  </span>
+                </li>
+
+                <li className="nav-item">
+                  <button
+                    className="btn btn-danger rounded-pill px-3"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </button>
+                </li>
+              </>
+            )}
+
           </ul>
         </div>
       </div>
