@@ -25,10 +25,24 @@ function Login() {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    if (!formData.email || !formData.password) {
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (
+      !formData.email.trim() ||
+      !formData.password.trim()
+    ) {
       Swal.fire({
         icon: "warning",
         title: "Please Fill All Fields",
+      });
+      return;
+    }
+
+    if (!emailRegex.test(formData.email)) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid Email Address",
       });
       return;
     }
@@ -48,14 +62,17 @@ function Login() {
         })
       );
 
-      window.dispatchEvent(new Event("storage"));
+      window.dispatchEvent(
+        new Event("storage")
+      );
 
       Swal.fire({
         icon: "success",
         title: "Admin Login Successful",
+      }).then(() => {
+        navigate("/admin");
       });
 
-      navigate("/admin");
       return;
     }
 
@@ -66,8 +83,10 @@ function Login() {
 
     const foundUser = users.find(
       (user) =>
-        user.email === formData.email &&
-        user.password === formData.password
+        user.email.toLowerCase() ===
+          formData.email.toLowerCase() &&
+        user.password ===
+          formData.password
     );
 
     if (!foundUser) {
@@ -88,14 +107,16 @@ function Login() {
       })
     );
 
-    window.dispatchEvent(new Event("storage"));
+    window.dispatchEvent(
+      new Event("storage")
+    );
 
     Swal.fire({
       icon: "success",
       title: `Welcome ${foundUser.name}`,
+    }).then(() => {
+      navigate("/dashboard");
     });
-
-    navigate("/dashboard");
   };
 
   return (
@@ -103,7 +124,9 @@ function Login() {
       <Navbar />
 
       <div className="login-page">
+
         <div className="container">
+
           <div className="row justify-content-center">
 
             <div className="col-md-6 col-lg-5">
@@ -121,6 +144,7 @@ function Login() {
                 <form onSubmit={handleLogin}>
 
                   <div className="mb-3">
+
                     <label className="form-label">
                       Email Address
                     </label>
@@ -133,9 +157,11 @@ function Login() {
                       value={formData.email}
                       onChange={handleChange}
                     />
+
                   </div>
 
                   <div className="mb-4">
+
                     <label className="form-label">
                       Password
                     </label>
@@ -148,6 +174,7 @@ function Login() {
                       value={formData.password}
                       onChange={handleChange}
                     />
+
                   </div>
 
                   <button
@@ -160,21 +187,31 @@ function Login() {
                 </form>
 
                 <p className="register-link">
+
                   Don't have an account?
 
                   <Link to="/register">
                     Register Here
                   </Link>
+
                 </p>
 
                 <hr />
 
-                <div className="text-center small">
-                  <strong>Admin Demo Login</strong>
-                  <br />
-                  admin@foodhub.com
-                  <br />
-                  admin123
+                <div className="admin-demo">
+
+                  <strong>
+                    Admin Demo Login
+                  </strong>
+
+                  <p>
+                    admin@foodhub.com
+                  </p>
+
+                  <p>
+                    admin123
+                  </p>
+
                 </div>
 
               </div>
@@ -182,7 +219,9 @@ function Login() {
             </div>
 
           </div>
+
         </div>
+
       </div>
 
       <Footer />

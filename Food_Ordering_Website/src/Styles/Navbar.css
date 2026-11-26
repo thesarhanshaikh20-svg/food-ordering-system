@@ -17,6 +17,10 @@
   transform: scale(1.05);
 }
 
+/* =========================
+   NAV LINKS
+========================= */
+
 .nav-link {
   font-weight: 500;
   position: relative;
@@ -27,7 +31,6 @@
   color: #ffb703 !important;
 }
 
-/* Animated underline */
 .nav-link::after {
   content: "";
   position: absolute;
@@ -43,7 +46,10 @@
   width: 100%;
 }
 
-/* Login Button */
+/* =========================
+   BUTTONS
+========================= */
+
 .btn-outline-light {
   transition: 0.3s;
 }
@@ -52,7 +58,6 @@
   transform: translateY(-2px);
 }
 
-/* Register Button */
 .btn-warning,
 .btn-register {
   transition: 0.3s;
@@ -64,13 +69,19 @@
   box-shadow: 0 6px 15px rgba(255, 183, 3, 0.4);
 }
 
-/* Cart Badge */
+/* =========================
+   CART BADGE
+========================= */
+
 .badge {
   font-size: 11px;
   padding: 5px 7px;
 }
 
-/* User Icon */
+/* =========================
+   USER AVATAR
+========================= */
+
 .user-avatar {
   width: 40px;
   height: 40px;
@@ -88,10 +99,49 @@
   transform: scale(1.1);
 }
 
-/* Mobile Navbar */
+/* =========================
+   CUSTOM HAMBURGER
+========================= */
+
+.custom-toggler {
+  border: 2px solid #ffb703 !important;
+  color: #ffb703 !important;
+  border-radius: 12px;
+  background: transparent !important;
+  padding: 6px 14px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  transition: 0.3s ease;
+}
+
+.custom-toggler:hover {
+  background: rgba(255, 183, 3, 0.1) !important;
+}
+
+.custom-toggler:focus {
+  box-shadow: none !important;
+}
+
+.custom-toggler span {
+  color: #ffb703;
+}
+
+/* =========================
+   MOBILE NAVBAR
+========================= */
+
 @media (max-width: 991px) {
+
+  .navbar-collapse {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 16px;
+    background: rgba(17, 24, 39, 0.95);
+  }
+
   .navbar-nav {
-    padding-top: 15px;
+    padding-top: 10px;
     text-align: center;
   }
 
@@ -100,7 +150,27 @@
     margin-top: 10px;
   }
 
+  .nav-link {
+    padding: 10px 0;
+  }
+
   .nav-link::after {
     display: none;
+  }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 576px) {
+
+  .navbar-brand {
+    font-size: 1.6rem !important;
+  }
+
+  .custom-toggler {
+    font-size: 20px;
+    padding: 5px 12px;
   }
 }

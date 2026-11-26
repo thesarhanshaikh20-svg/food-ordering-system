@@ -27,15 +27,56 @@ function Register() {
   const handleRegister = (e) => {
     e.preventDefault();
 
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const phoneRegex =
+      /^[0-9]{10}$/;
+
     if (
-      !formData.name ||
-      !formData.email ||
-      !formData.phone ||
-      !formData.password
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.password.trim()
     ) {
       Swal.fire({
         icon: "warning",
-        title: "Fill All Fields",
+        title: "All Fields Are Required",
+      });
+      return;
+    }
+
+    if (formData.name.length < 3) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid Name",
+        text: "Name must contain at least 3 characters",
+      });
+      return;
+    }
+
+    if (!emailRegex.test(formData.email)) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid Email Address",
+      });
+      return;
+    }
+
+    if (!phoneRegex.test(formData.phone)) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid Phone Number",
+        text: "Phone number must be exactly 10 digits",
+      });
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      Swal.fire({
+        icon: "error",
+        title: "Weak Password",
+        text: "Password must be at least 6 characters long",
       });
       return;
     }
@@ -44,13 +85,16 @@ function Register() {
       JSON.parse(localStorage.getItem("users")) || [];
 
     const userExists = users.find(
-      (user) => user.email === formData.email
+      (user) =>
+        user.email.toLowerCase() ===
+        formData.email.toLowerCase()
     );
 
     if (userExists) {
       Swal.fire({
         icon: "error",
         title: "User Already Exists",
+        text: "Try logging in instead",
       });
       return;
     }
@@ -58,6 +102,8 @@ function Register() {
     const newUser = {
       ...formData,
       role: "user",
+      createdAt:
+        new Date().toLocaleString(),
     };
 
     users.push(newUser);
@@ -71,9 +117,10 @@ function Register() {
       icon: "success",
       title: "Registration Successful",
       text: "Please login to continue",
+      confirmButtonColor: "#198754",
+    }).then(() => {
+      navigate("/login");
     });
-
-    navigate("/login");
   };
 
   return (
@@ -81,7 +128,9 @@ function Register() {
       <Navbar />
 
       <div className="register-page">
+
         <div className="container">
+
           <div className="row justify-content-center">
 
             <div className="col-lg-6 col-md-8">
@@ -99,6 +148,7 @@ function Register() {
                 <form onSubmit={handleRegister}>
 
                   <div className="mb-3">
+
                     <label className="form-label">
                       Full Name
                     </label>
@@ -111,9 +161,11 @@ function Register() {
                       value={formData.name}
                       onChange={handleChange}
                     />
+
                   </div>
 
                   <div className="mb-3">
+
                     <label className="form-label">
                       Email Address
                     </label>
@@ -126,9 +178,11 @@ function Register() {
                       value={formData.email}
                       onChange={handleChange}
                     />
+
                   </div>
 
                   <div className="mb-3">
+
                     <label className="form-label">
                       Phone Number
                     </label>
@@ -141,9 +195,11 @@ function Register() {
                       value={formData.phone}
                       onChange={handleChange}
                     />
+
                   </div>
 
                   <div className="mb-4">
+
                     <label className="form-label">
                       Password
                     </label>
@@ -156,6 +212,7 @@ function Register() {
                       value={formData.password}
                       onChange={handleChange}
                     />
+
                   </div>
 
                   <button
@@ -168,11 +225,13 @@ function Register() {
                 </form>
 
                 <p className="login-link">
+
                   Already have an account?
 
                   <Link to="/login">
                     Login Here
                   </Link>
+
                 </p>
 
               </div>
@@ -180,7 +239,9 @@ function Register() {
             </div>
 
           </div>
+
         </div>
+
       </div>
 
       <Footer />

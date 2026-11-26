@@ -127,9 +127,17 @@ function FoodManagement() {
             🍔 Food Management
           </h1>
 
-          {/* Add Food */}
+          {/* Statistics */}
+
+          <div className="food-stats-card">
+            <h2>{foods.length}</h2>
+            <p>Total Food Items</p>
+          </div>
+
+          {/* Form */}
 
           <div className="food-card-box">
+
             <h4>
               {editIndex !== null
                 ? "Update Food"
@@ -137,6 +145,7 @@ function FoodManagement() {
             </h4>
 
             <form onSubmit={handleSubmit}>
+
               <div className="row">
 
                 <div className="col-lg-3 mb-3">
@@ -210,7 +219,22 @@ function FoodManagement() {
                 </div>
 
               </div>
+
             </form>
+
+            {image && (
+              <div className="mt-3">
+                <img
+                  src={image}
+                  alt="Preview"
+                  style={{
+                    height: "150px",
+                    borderRadius: "10px",
+                  }}
+                />
+              </div>
+            )}
+
           </div>
 
           {/* Search */}
@@ -227,85 +251,76 @@ function FoodManagement() {
             />
           </div>
 
-          {/* Food List */}
+          {/* Food Cards */}
 
-          <div className="food-card-box">
+          <div className="row">
 
-            <h4 className="mb-4">
-              Food List
-            </h4>
+            {filteredFoods.map((food, index) => (
+              <div
+                className="col-md-4 mb-4"
+                key={index}
+              >
+                <div className="card shadow h-100 border-0">
 
-            <div className="table-responsive">
+                  <img
+                    src={
+                      food.image ||
+                      "https://via.placeholder.com/400x250"
+                    }
+                    alt={food.name}
+                    className="card-img-top"
+                    style={{
+                      height: "220px",
+                      objectFit: "cover",
+                    }}
+                  />
 
-              <table className="table table-hover">
+                  <div className="card-body">
 
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Image</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+                    <h5>
+                      {food.name}
+                    </h5>
 
-                <tbody>
-                  {filteredFoods.map(
-                    (food, index) => (
-                      <tr key={index}>
-                        <td>{index + 1}</td>
+                    <p className="text-muted">
+                      {food.category}
+                    </p>
 
-                        <td>
-                          <img
-                            src={
-                              food.image ||
-                              "https://via.placeholder.com/60"
-                            }
-                            alt={food.name}
-                            className="food-thumb"
-                          />
-                        </td>
+                    <h6 className="text-success">
+                      ₹{food.price}
+                    </h6>
 
-                        <td>{food.name}</td>
+                  </div>
 
-                        <td>{food.category}</td>
+                  <div className="card-footer bg-white border-0">
 
-                        <td>
-                          ₹{food.price}
-                        </td>
+                    <button
+                      className="btn btn-primary btn-sm me-2"
+                      onClick={() =>
+                        editFood(index)
+                      }
+                    >
+                      Edit
+                    </button>
 
-                        <td>
-                          <button
-                            className="btn btn-primary btn-sm me-2"
-                            onClick={() =>
-                              editFood(index)
-                            }
-                          >
-                            Edit
-                          </button>
+                    <button
+                      className="btn btn-danger btn-sm"
+                      onClick={() =>
+                        deleteFood(index)
+                      }
+                    >
+                      Delete
+                    </button>
 
-                          <button
-                            className="btn btn-danger btn-sm"
-                            onClick={() =>
-                              deleteFood(index)
-                            }
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  )}
-                </tbody>
+                  </div>
 
-              </table>
-
-            </div>
+                </div>
+              </div>
+            ))}
 
           </div>
 
         </div>
+
       </div>
     </>
   );

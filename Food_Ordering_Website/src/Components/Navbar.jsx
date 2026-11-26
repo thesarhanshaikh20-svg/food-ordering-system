@@ -82,13 +82,18 @@ function Navbar() {
           🍔 FoodHub
         </Link>
 
+        {/* Mobile Toggle Button */}
+
         <button
-          className="navbar-toggler border-0"
+          className="navbar-toggler custom-toggler"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
         >
-          <span className="navbar-toggler-icon"></span>
+          ☰
         </button>
 
         <div
@@ -164,8 +169,6 @@ function Navbar() {
               </Link>
             </li>
 
-            {/* Admin Only */}
-
             {user?.role === "admin" && (
               <li className="nav-item">
                 <Link
@@ -180,8 +183,6 @@ function Navbar() {
                 </Link>
               </li>
             )}
-
-            {/* Not Logged In */}
 
             {!user && (
               <>
@@ -209,8 +210,6 @@ function Navbar() {
               </>
             )}
 
-            {/* Logged In */}
-
             {user && (
               <>
                 <li className="nav-item">
@@ -232,6 +231,7 @@ function Navbar() {
 
           </ul>
         </div>
+
       </div>
     </nav>
   );
