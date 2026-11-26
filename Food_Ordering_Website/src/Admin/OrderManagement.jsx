@@ -5,6 +5,8 @@ import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 import AdminSidebar from "./AdminSidebar";
 
+import "../Styles/OrderManagement.css";
+
 function OrderManagement() {
   const [orders, setOrders] = useState(
     JSON.parse(localStorage.getItem("orders")) || []
@@ -25,7 +27,7 @@ function OrderManagement() {
         return "bg-primary";
 
       default:
-        return "bg-warning";
+        return "bg-warning text-dark";
     }
   };
 
@@ -36,7 +38,10 @@ function OrderManagement() {
 
     setOrders(updatedOrders);
 
-    localStorage.setItem("orders", JSON.stringify(updatedOrders));
+    localStorage.setItem(
+      "orders",
+      JSON.stringify(updatedOrders)
+    );
 
     Swal.fire({
       icon: "success",
@@ -53,7 +58,6 @@ function OrderManagement() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
-      cancelButtonColor: "#6c757d",
       confirmButtonText: "Delete",
     }).then((result) => {
       if (result.isConfirmed) {
@@ -63,7 +67,10 @@ function OrderManagement() {
 
         setOrders(updatedOrders);
 
-        localStorage.setItem("orders", JSON.stringify(updatedOrders));
+        localStorage.setItem(
+          "orders",
+          JSON.stringify(updatedOrders)
+        );
 
         Swal.fire({
           icon: "success",
@@ -79,79 +86,82 @@ function OrderManagement() {
     <>
       <Navbar />
 
-      <div className="d-flex">
+      <div className="admin-layout">
         <AdminSidebar />
 
-        <div className="container-fluid p-4">
-          <h1 className="fw-bold mb-4">
+        <div className="order-content">
+          <h1 className="page-title">
             🛒 Order Management
           </h1>
 
-          <h5 className="text-muted mb-4">
-            Total Orders: {orders.length}
-          </h5>
+          <p className="order-count">
+            Total Orders : {orders.length}
+          </p>
 
           {orders.length === 0 ? (
-            <div className="alert alert-warning">
+            <div className="empty-orders">
               No Orders Found
             </div>
           ) : (
             orders.map((order, index) => (
-              <div className="card shadow border-0 mb-4" key={index}>
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-center flex-wrap">
-                    <h4>Order #{index + 1}</h4>
+              <div
+                key={index}
+                className="order-card"
+              >
+                <div className="order-header">
+                  <h4>Order #{index + 1}</h4>
 
-                    <span
-                      className={`badge ${getStatusClass(
-                        order.status
-                      )}`}
-                    >
-                      {order.status}
-                    </span>
+                  <span
+                    className={`badge ${getStatusClass(
+                      order.status
+                    )}`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+
+                <div className="row">
+
+                  <div className="col-md-6">
+                    <p>
+                      <strong>Name:</strong>{" "}
+                      {order.customer?.name}
+                    </p>
+
+                    <p>
+                      <strong>Phone:</strong>{" "}
+                      {order.customer?.phone}
+                    </p>
+
+                    <p>
+                      <strong>Address:</strong>{" "}
+                      {order.customer?.address}
+                    </p>
                   </div>
 
-                  <hr />
+                  <div className="col-md-6">
+                    <p>
+                      <strong>Date:</strong>{" "}
+                      {order.date}
+                    </p>
 
-                  <div className="row">
-                    <div className="col-md-6">
-                      <p>
-                        <strong>Name:</strong>{" "}
-                        {order.customer?.name}
-                      </p>
-
-                      <p>
-                        <strong>Phone:</strong>{" "}
-                        {order.customer?.phone}
-                      </p>
-
-                      <p>
-                        <strong>Address:</strong>{" "}
-                        {order.customer?.address}
-                      </p>
-                    </div>
-
-                    <div className="col-md-6">
-                      <p>
-                        <strong>Date:</strong>{" "}
-                        {order.date}
-                      </p>
-
-                      <p>
-                        <strong>Total:</strong> ₹
-                        {order.total}
-                      </p>
-                    </div>
+                    <p>
+                      <strong>Total:</strong> ₹
+                      {order.total}
+                    </p>
                   </div>
 
-                  <hr />
+                </div>
 
-                  <h5 className="mb-3">
-                    🍔 Ordered Items
-                  </h5>
+                <hr />
 
-                  <ul className="list-group mb-3">
-                    {order.items?.map((item, itemIndex) => (
+                <h5 className="mb-3">
+                  🍔 Ordered Items
+                </h5>
+
+                <ul className="list-group mb-4">
+                  {order.items?.map(
+                    (item, itemIndex) => (
                       <li
                         key={itemIndex}
                         className="list-group-item d-flex justify-content-between"
@@ -159,43 +169,45 @@ function OrderManagement() {
                         <span>{item.name}</span>
 
                         <span>
-                          Qty: {item.quantity || 1}
+                          Qty : {item.quantity || 1}
                         </span>
                       </li>
-                    ))}
-                  </ul>
+                    )
+                  )}
+                </ul>
 
-                  <div className="row">
-                    <div className="col-md-4 mb-2">
-                      <select
-                        className="form-select"
-                        value={order.status}
-                        onChange={(e) =>
-                          updateStatus(
-                            index,
-                            e.target.value
-                          )
-                        }
-                      >
-                        <option>Pending</option>
-                        <option>Preparing</option>
-                        <option>Out For Delivery</option>
-                        <option>Delivered</option>
-                        <option>Cancelled</option>
-                      </select>
-                    </div>
+                <div className="row">
 
-                    <div className="col-md-3 mb-2">
-                      <button
-                        className="btn btn-danger w-100"
-                        onClick={() =>
-                          deleteOrder(index)
-                        }
-                      >
-                        Delete Order
-                      </button>
-                    </div>
+                  <div className="col-md-4 mb-2">
+                    <select
+                      className="form-select"
+                      value={order.status}
+                      onChange={(e) =>
+                        updateStatus(
+                          index,
+                          e.target.value
+                        )
+                      }
+                    >
+                      <option>Pending</option>
+                      <option>Preparing</option>
+                      <option>Out For Delivery</option>
+                      <option>Delivered</option>
+                      <option>Cancelled</option>
+                    </select>
                   </div>
+
+                  <div className="col-md-3 mb-2">
+                    <button
+                      className="btn btn-danger w-100"
+                      onClick={() =>
+                        deleteOrder(index)
+                      }
+                    >
+                      Delete Order
+                    </button>
+                  </div>
+
                 </div>
               </div>
             ))

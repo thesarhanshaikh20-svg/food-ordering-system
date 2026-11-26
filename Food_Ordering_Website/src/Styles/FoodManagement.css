@@ -1,0 +1,67 @@
+.food-content {
+  flex: 1;
+  padding: 30px;
+  background: #f4f6f9;
+  min-height: 100vh;
+}
+
+.page-title {
+  color: #ff6b35;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.food-card-box {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.food-card-box h4 {
+  margin-bottom: 20px;
+}
+
+.food-thumb {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #ff6b35;
+  box-shadow: none;
+}
+
+.table thead {
+  background: #212529;
+  color: white;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .food-content {
+    padding: 20px;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+  }
+}

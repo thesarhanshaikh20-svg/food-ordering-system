@@ -1,40 +1,70 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+
+import "../Styles/AdminSidebar.css";
 
 function AdminSidebar() {
-  return (
-    <div
-      className="bg-dark text-white p-3"
-      style={{
-        minHeight: "100vh",
-        width: "250px",
-      }}
-    >
-      <h3 className="text-warning mb-4">Admin Panel</h3>
+  const location = useLocation();
 
-      <ul className="nav flex-column">
-        <li className="nav-item mb-2">
-          <Link className="nav-link text-white" to="/admin">
+  return (
+    <div className="admin-sidebar">
+      <div className="sidebar-header">
+        <h3>🍔 Admin Panel</h3>
+      </div>
+
+      <ul className="sidebar-menu">
+
+        <li>
+          <Link
+            to="/admin"
+            className={
+              location.pathname === "/admin"
+                ? "sidebar-link active"
+                : "sidebar-link"
+            }
+          >
             📊 Dashboard
           </Link>
         </li>
 
-        <li className="nav-item mb-2">
-          <Link className="nav-link text-white" to="/admin/categories">
+        <li>
+          <Link
+            to="/admin/categories"
+            className={
+              location.pathname === "/admin/categories"
+                ? "sidebar-link active"
+                : "sidebar-link"
+            }
+          >
             📂 Categories
           </Link>
         </li>
 
-        <li className="nav-item mb-2">
-          <Link className="nav-link text-white" to="/admin/foods">
+        <li>
+          <Link
+            to="/admin/foods"
+            className={
+              location.pathname === "/admin/foods"
+                ? "sidebar-link active"
+                : "sidebar-link"
+            }
+          >
             🍔 Foods
           </Link>
         </li>
 
-        <li className="nav-item mb-2">
-          <Link className="nav-link text-white" to="/admin/orders">
+        <li>
+          <Link
+            to="/admin/orders"
+            className={
+              location.pathname === "/admin/orders"
+                ? "sidebar-link active"
+                : "sidebar-link"
+            }
+          >
             🛒 Orders
           </Link>
         </li>
+
       </ul>
     </div>
   );

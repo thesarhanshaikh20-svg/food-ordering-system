@@ -4,10 +4,14 @@ import Swal from "sweetalert2";
 import Navbar from "../Components/Navbar";
 import AdminSidebar from "./AdminSidebar";
 
+import "../Styles/CategoryManagement.css";
+
 function CategoryManagement() {
   const [category, setCategory] = useState("");
 
   const [search, setSearch] = useState("");
+
+  const [editIndex, setEditIndex] = useState(null);
 
   const [categories, setCategories] = useState(
     JSON.parse(localStorage.getItem("categories")) || [
@@ -15,15 +19,16 @@ function CategoryManagement() {
       "Burger",
       "Pasta",
       "Drinks",
-    ],
+    ]
   );
-
-  const [editIndex, setEditIndex] = useState(null);
 
   const saveCategories = (updatedCategories) => {
     setCategories(updatedCategories);
 
-    localStorage.setItem("categories", JSON.stringify(updatedCategories));
+    localStorage.setItem(
+      "categories",
+      JSON.stringify(updatedCategories)
+    );
   };
 
   const handleSubmit = (e) => {
@@ -32,8 +37,9 @@ function CategoryManagement() {
     if (!category.trim()) {
       Swal.fire({
         icon: "warning",
-        title: "Category Name Required",
+        title: "Enter Category Name",
       });
+
       return;
     }
 
@@ -51,7 +57,10 @@ function CategoryManagement() {
 
       setEditIndex(null);
     } else {
-      const updatedCategories = [...categories, category];
+      const updatedCategories = [
+        ...categories,
+        category,
+      ];
 
       saveCategories(updatedCategories);
 
@@ -92,82 +101,93 @@ function CategoryManagement() {
     });
   };
 
-  const filteredCategories = categories.filter((item) =>
-    item.toLowerCase().includes(search.toLowerCase()),
+  const filteredCategories = categories.filter(
+    (item) =>
+      item
+        .toLowerCase()
+        .includes(search.toLowerCase())
   );
 
   return (
     <>
       <Navbar />
 
-      <div className="d-flex">
+      <div className="admin-layout">
         <AdminSidebar />
 
-        <div className="container-fluid p-4">
-          <h1 className="fw-bold mb-4">📂 Category Management</h1>
+        <div className="category-content">
 
-          {/* Add Category */}
+          <h1 className="page-title">
+            📂 Category Management
+          </h1>
 
-          <div className="card shadow border-0 mb-4">
-            <div className="card-body">
-              <h4 className="mb-3">
-                {editIndex !== null ? "Update Category" : "Add Category"}
-              </h4>
+          <div className="category-card">
+            <h4>
+              {editIndex !== null
+                ? "Update Category"
+                : "Add Category"}
+            </h4>
 
-              <form onSubmit={handleSubmit}>
-                <div className="row">
-                  <div className="col-md-8 mb-2">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Enter Category Name"
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                    />
-                  </div>
+            <form onSubmit={handleSubmit}>
+              <div className="row">
 
-                  <div className="col-md-4 mb-2">
-                    <button type="submit" className="btn btn-success w-100">
-                      {editIndex !== null ? "Update Category" : "Add Category"}
-                    </button>
-                  </div>
+                <div className="col-md-8 mb-3">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Enter Category Name"
+                    value={category}
+                    onChange={(e) =>
+                      setCategory(e.target.value)
+                    }
+                  />
                 </div>
-              </form>
-            </div>
+
+                <div className="col-md-4 mb-3">
+                  <button
+                    type="submit"
+                    className="btn btn-success w-100"
+                  >
+                    {editIndex !== null
+                      ? "Update"
+                      : "Add Category"}
+                  </button>
+                </div>
+
+              </div>
+            </form>
           </div>
 
-          {/* Search */}
-
-          <div className="card shadow border-0 mb-4">
-            <div className="card-body">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="🔍 Search Category..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
+          <div className="category-card">
+            <input
+              type="text"
+              className="form-control"
+              placeholder="🔍 Search Category..."
+              value={search}
+              onChange={(e) =>
+                setSearch(e.target.value)
+              }
+            />
           </div>
 
-          {/* Category List */}
+          <div className="category-card">
+            <h4>Category List</h4>
 
-          <div className="card shadow border-0">
-            <div className="card-body">
-              <h4 className="mb-3">Category List</h4>
+            <div className="table-responsive">
 
-              <div className="table-responsive">
-                <table className="table table-bordered table-hover">
-                  <thead className="table-dark">
-                    <tr>
-                      <th>ID</th>
-                      <th>Category Name</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
+              <table className="table table-hover">
 
-                  <tbody>
-                    {filteredCategories.map((item, index) => (
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {filteredCategories.map(
+                    (item, index) => (
                       <tr key={index}>
                         <td>{index + 1}</td>
 
@@ -177,7 +197,9 @@ function CategoryManagement() {
                           <button
                             className="btn btn-primary btn-sm me-2"
                             onClick={() =>
-                              editCategory(categories.indexOf(item))
+                              editCategory(
+                                categories.indexOf(item)
+                              )
                             }
                           >
                             Edit
@@ -186,19 +208,24 @@ function CategoryManagement() {
                           <button
                             className="btn btn-danger btn-sm"
                             onClick={() =>
-                              deleteCategory(categories.indexOf(item))
+                              deleteCategory(
+                                categories.indexOf(item)
+                              )
                             }
                           >
                             Delete
                           </button>
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    )
+                  )}
+                </tbody>
+
+              </table>
+
             </div>
           </div>
+
         </div>
       </div>
     </>
