@@ -5,6 +5,8 @@ import Swal from "sweetalert2";
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 
+import { registerUser } from "../Services/api";
+
 import "../Styles/Register.css";
 
 function Register() {
@@ -24,7 +26,7 @@ function Register() {
     });
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
 
     const emailRegex =
@@ -50,7 +52,6 @@ function Register() {
       Swal.fire({
         icon: "error",
         title: "Invalid Name",
-        text: "Name must contain at least 3 characters",
       });
       return;
     }
@@ -67,7 +68,6 @@ function Register() {
       Swal.fire({
         icon: "error",
         title: "Invalid Phone Number",
-        text: "Phone number must be exactly 10 digits",
       });
       return;
     }
@@ -75,52 +75,33 @@ function Register() {
     if (formData.password.length < 6) {
       Swal.fire({
         icon: "error",
-        title: "Weak Password",
-        text: "Password must be at least 6 characters long",
+        title: "Password Must Be At Least 6 Characters",
       });
       return;
     }
 
-    const users =
-      JSON.parse(localStorage.getItem("users")) || [];
+    try {
+      await registerUser({
+        ...formData,
+        role: "user",
+      });
 
-    const userExists = users.find(
-      (user) =>
-        user.email.toLowerCase() ===
-        formData.email.toLowerCase()
-    );
+      Swal.fire({
+        icon: "success",
+        title: "Registration Successful",
+        text: "Please Login",
+        confirmButtonColor: "#198754",
+      }).then(() => {
+        navigate("/login");
+      });
+    } catch (error) {
+      console.error(error);
 
-    if (userExists) {
       Swal.fire({
         icon: "error",
         title: "User Already Exists",
-        text: "Try logging in instead",
       });
-      return;
     }
-
-    const newUser = {
-      ...formData,
-      role: "user",
-      createdAt:
-        new Date().toLocaleString(),
-    };
-
-    users.push(newUser);
-
-    localStorage.setItem(
-      "users",
-      JSON.stringify(users)
-    );
-
-    Swal.fire({
-      icon: "success",
-      title: "Registration Successful",
-      text: "Please login to continue",
-      confirmButtonColor: "#198754",
-    }).then(() => {
-      navigate("/login");
-    });
   };
 
   return (
@@ -225,13 +206,10 @@ function Register() {
                 </form>
 
                 <p className="login-link">
-
                   Already have an account?
-
                   <Link to="/login">
                     Login Here
                   </Link>
-
                 </p>
 
               </div>

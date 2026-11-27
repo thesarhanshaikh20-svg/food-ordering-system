@@ -9,11 +9,11 @@ function UserDashboard() {
   const totalOrders = orders.length;
 
   const pendingOrders = orders.filter(
-    (order) => order.status === "Pending"
+    (order) => order.status === "Pending",
   ).length;
 
   const deliveredOrders = orders.filter(
-    (order) => order.status === "Delivered"
+    (order) => order.status === "Delivered",
   ).length;
 
   return (
@@ -22,13 +22,9 @@ function UserDashboard() {
 
       <div className="dashboard-page">
         <div className="container">
-
-          <h1 className="dashboard-title">
-            👤 User Dashboard
-          </h1>
+          <h1 className="dashboard-title">👤 User Dashboard</h1>
 
           <div className="row">
-
             <div className="col-md-4 mb-4">
               <div className="dashboard-card total-card">
                 <h2>{totalOrders}</h2>
@@ -49,22 +45,16 @@ function UserDashboard() {
                 <p>Delivered Orders</p>
               </div>
             </div>
-
           </div>
 
           <div className="recent-orders">
-
             <h3>Recent Orders</h3>
 
             {orders.length === 0 ? (
-              <div className="alert alert-warning">
-                No Orders Found
-              </div>
+              <div className="alert alert-warning">No Orders Found</div>
             ) : (
               <div className="table-responsive">
-
                 <table className="table table-striped">
-
                   <thead>
                     <tr>
                       <th>#</th>
@@ -84,14 +74,10 @@ function UserDashboard() {
                       </tr>
                     ))}
                   </tbody>
-
                 </table>
-
               </div>
             )}
-
           </div>
-
         </div>
       </div>
 

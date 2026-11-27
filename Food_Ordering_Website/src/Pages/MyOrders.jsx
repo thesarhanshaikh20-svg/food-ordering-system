@@ -1,12 +1,33 @@
+import { useEffect, useState } from "react";
+
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
+
+import { getOrders } from "../Services/api";
 
 import "../Styles/MyOrders.css";
 
 function MyOrders() {
-  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+  const [orders, setOrders] = useState([]);
 
-  const getStatusClass = (status) => {
+  const loadOrders = async () => {
+    try {
+      const response =
+        await getOrders();
+
+      setOrders(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const getStatusClass = (
+    status
+  ) => {
     switch (status) {
       case "Delivered":
         return "bg-success";
@@ -30,6 +51,7 @@ function MyOrders() {
       <Navbar />
 
       <div className="orders-page">
+
         <div className="container">
 
           <h1 className="orders-title">
@@ -37,7 +59,9 @@ function MyOrders() {
           </h1>
 
           <p className="orders-count">
-            Total Orders : {orders.length}
+            Total Orders :
+            {" "}
+            {orders.length}
           </p>
 
           {orders.length === 0 ? (
@@ -45,13 +69,17 @@ function MyOrders() {
               No Orders Found
             </div>
           ) : (
-            orders.map((order, index) => (
+            orders.map((order) => (
               <div
                 className="order-card"
-                key={index}
+                key={order.id}
               >
                 <div className="order-header">
-                  <h4>Order #{index + 1}</h4>
+
+                  <h4>
+                    Order #
+                    {order.id}
+                  </h4>
 
                   <span
                     className={`badge ${getStatusClass(
@@ -60,65 +88,108 @@ function MyOrders() {
                   >
                     {order.status}
                   </span>
+
                 </div>
 
                 <div className="row">
 
                   <div className="col-md-6">
+
                     <p>
-                      <strong>Date:</strong>{" "}
-                      {order.date}
+                      <strong>
+                        Date:
+                      </strong>{" "}
+                      {
+                        order.order_date
+                      }
                     </p>
 
                     <p>
-                      <strong>Name:</strong>{" "}
-                      {order.customer?.name}
+                      <strong>
+                        Name:
+                      </strong>{" "}
+                      {
+                        order.customer_name
+                      }
                     </p>
 
                     <p>
-                      <strong>Phone:</strong>{" "}
-                      {order.customer?.phone}
+                      <strong>
+                        Phone:
+                      </strong>{" "}
+                      {
+                        order.phone
+                      }
                     </p>
 
                     <p>
-                      <strong>Address:</strong>{" "}
-                      {order.customer?.address}
+                      <strong>
+                        Address:
+                      </strong>{" "}
+                      {
+                        order.address
+                      }
                     </p>
+
                   </div>
 
                   <div className="col-md-6">
+
                     <h5 className="total-amount">
-                      ₹{order.total}
+                      ₹
+                      {
+                        order.total_amount
+                      }
                     </h5>
+
                   </div>
 
                 </div>
 
                 <hr />
 
-                <h5>Ordered Items</h5>
+                <h5>
+                  Ordered Items
+                </h5>
 
                 <ul className="list-group">
+
                   {order.items?.map(
-                    (item, itemIndex) => (
+                    (
+                      item
+                    ) => (
                       <li
-                        key={itemIndex}
+                        key={
+                          item.id
+                        }
                         className="list-group-item d-flex justify-content-between"
                       >
-                        <span>{item.name}</span>
+                        <span>
+                          {
+                            item.food_name
+                          }
+                        </span>
 
                         <span>
-                          Qty : {item.quantity || 1}
+                          Qty :
+                          {" "}
+                          {
+                            item.quantity
+                          }
                         </span>
+
                       </li>
                     )
                   )}
+
                 </ul>
+
               </div>
             ))
           )}
 
         </div>
+
       </div>
 
       <Footer />

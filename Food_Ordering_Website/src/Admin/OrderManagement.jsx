@@ -1,17 +1,35 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 
 import Navbar from "../Components/Navbar";
 import AdminSidebar from "./AdminSidebar";
 
+import {
+  getOrders,
+  updateOrder,
+  deleteOrder,
+} from "../Services/api";
+
 import "../Styles/OrderManagement.css";
 
 function OrderManagement() {
+  const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState("");
 
-  const [orders, setOrders] = useState(
-    JSON.parse(localStorage.getItem("orders")) || []
-  );
+  const loadOrders = async () => {
+    try {
+      const response =
+        await getOrders();
+
+      setOrders(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
 
   const getStatusClass = (status) => {
     switch (status) {
@@ -32,60 +50,70 @@ function OrderManagement() {
     }
   };
 
-  const updateStatus = (index, status) => {
-    const updatedOrders = [...orders];
-
-    updatedOrders[index].status = status;
-
-    setOrders(updatedOrders);
-
-    localStorage.setItem(
-      "orders",
-      JSON.stringify(updatedOrders)
-    );
-
-    Swal.fire({
-      icon: "success",
-      title: "Order Updated",
-      timer: 1500,
-      showConfirmButton: false,
-    });
-  };
-
-  const deleteOrder = (index) => {
-    Swal.fire({
-      title: "Delete Order?",
-      text: "This order will be removed permanently.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc3545",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        const updatedOrders = [...orders];
-
-        updatedOrders.splice(index, 1);
-
-        setOrders(updatedOrders);
-
-        localStorage.setItem(
-          "orders",
-          JSON.stringify(updatedOrders)
+  const handleStatusUpdate =
+    async (order, status) => {
+      try {
+        await updateOrder(
+          order.id,
+          {
+            ...order,
+            status,
+          }
         );
 
         Swal.fire({
           icon: "success",
-          title: "Order Deleted",
+          title:
+            "Order Updated",
+          timer: 1200,
+          showConfirmButton: false,
         });
-      }
-    });
-  };
 
-  const filteredOrders = orders.filter(
-    (order) =>
-      order.customer?.name
-        .toLowerCase()
-        .includes(search.toLowerCase())
-  );
+        loadOrders();
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+  const handleDelete =
+    async (id) => {
+      const result =
+        await Swal.fire({
+          title:
+            "Delete Order?",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor:
+            "#dc3545",
+        });
+
+      if (
+        result.isConfirmed
+      ) {
+        try {
+          await deleteOrder(id);
+
+          Swal.fire({
+            icon: "success",
+            title:
+              "Order Deleted",
+          });
+
+          loadOrders();
+        } catch (error) {
+          console.error(error);
+        }
+      }
+    };
+
+  const filteredOrders =
+    orders.filter((order) =>
+      order.customer_name
+        ?.toLowerCase()
+        .includes(
+          search.toLowerCase()
+        )
+    );
 
   return (
     <>
@@ -101,19 +129,17 @@ function OrderManagement() {
             🛒 Order Management
           </h1>
 
-          {/* Statistics */}
-
           <div className="order-stats-card">
 
             <h2>
               {orders.length}
             </h2>
 
-            <p>Total Orders</p>
+            <p>
+              Total Orders
+            </p>
 
           </div>
-
-          {/* Search */}
 
           <div className="search-box-card">
 
@@ -123,29 +149,33 @@ function OrderManagement() {
               placeholder="🔍 Search Customer..."
               value={search}
               onChange={(e) =>
-                setSearch(e.target.value)
+                setSearch(
+                  e.target.value
+                )
               }
             />
 
           </div>
 
-          {/* Orders */}
-
-          {filteredOrders.length === 0 ? (
+          {filteredOrders.length ===
+          0 ? (
             <div className="empty-orders">
               No Orders Found
             </div>
           ) : (
             filteredOrders.map(
-              (order, index) => (
+              (order) => (
                 <div
+                  key={
+                    order.id
+                  }
                   className="order-card"
-                  key={index}
                 >
                   <div className="order-header">
 
                     <h4>
-                      Order #{index + 1}
+                      Order #
+                      {order.id}
                     </h4>
 
                     <span
@@ -153,7 +183,9 @@ function OrderManagement() {
                         order.status
                       )}`}
                     >
-                      {order.status}
+                      {
+                        order.status
+                      }
                     </span>
 
                   </div>
@@ -163,7 +195,7 @@ function OrderManagement() {
                     <div className="col-md-6">
 
                       <h6>
-                        👤 Customer Details
+                        👤 Customer
                       </h6>
 
                       <p>
@@ -171,8 +203,7 @@ function OrderManagement() {
                           Name:
                         </strong>{" "}
                         {
-                          order.customer
-                            ?.name
+                          order.customer_name
                         }
                       </p>
 
@@ -181,8 +212,7 @@ function OrderManagement() {
                           Phone:
                         </strong>{" "}
                         {
-                          order.customer
-                            ?.phone
+                          order.phone
                         }
                       </p>
 
@@ -191,8 +221,7 @@ function OrderManagement() {
                           Address:
                         </strong>{" "}
                         {
-                          order.customer
-                            ?.address
+                          order.address
                         }
                       </p>
 
@@ -201,21 +230,27 @@ function OrderManagement() {
                     <div className="col-md-6">
 
                       <h6>
-                        📋 Order Details
+                        📋 Order
+                        Details
                       </h6>
-
-                      <p>
-                        <strong>
-                          Date:
-                        </strong>{" "}
-                        {order.date}
-                      </p>
 
                       <p>
                         <strong>
                           Total:
                         </strong>{" "}
-                        ₹{order.total}
+                        ₹
+                        {
+                          order.total_amount
+                        }
+                      </p>
+
+                      <p>
+                        <strong>
+                          Date:
+                        </strong>{" "}
+                        {
+                          order.order_date
+                        }
                       </p>
 
                     </div>
@@ -225,33 +260,34 @@ function OrderManagement() {
                   <hr />
 
                   <h6>
-                    🍔 Ordered Items
+                    🍔 Ordered
+                    Items
                   </h6>
 
                   <ul className="list-group mb-3">
 
                     {order.items?.map(
                       (
-                        item,
-                        itemIndex
+                        item
                       ) => (
                         <li
                           key={
-                            itemIndex
+                            item.id
                           }
                           className="list-group-item d-flex justify-content-between"
                         >
                           <span>
                             {
-                              item.name
+                              item.food_name
                             }
                           </span>
 
                           <span>
-                            Qty :
+                            Qty:
                             {" "}
-                            {item.quantity ||
-                              1}
+                            {
+                              item.quantity
+                            }
                           </span>
                         </li>
                       )
@@ -261,17 +297,20 @@ function OrderManagement() {
 
                   <div className="row">
 
-                    <div className="col-md-4 mb-2">
+                    <div className="col-md-4">
 
                       <select
                         className="form-select"
                         value={
                           order.status
                         }
-                        onChange={(e) =>
-                          updateStatus(
-                            index,
-                            e.target.value
+                        onChange={(
+                          e
+                        ) =>
+                          handleStatusUpdate(
+                            order,
+                            e.target
+                              .value
                           )
                         }
                       >
@@ -299,13 +338,13 @@ function OrderManagement() {
 
                     </div>
 
-                    <div className="col-md-3 mb-2">
+                    <div className="col-md-3">
 
                       <button
                         className="btn btn-danger w-100"
                         onClick={() =>
-                          deleteOrder(
-                            index
+                          handleDelete(
+                            order.id
                           )
                         }
                       >

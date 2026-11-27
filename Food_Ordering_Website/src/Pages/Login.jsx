@@ -5,6 +5,8 @@ import Swal from "sweetalert2";
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 
+import { loginUser } from "../Services/api";
+
 import "../Styles/Login.css";
 
 function Login() {
@@ -22,7 +24,7 @@ function Login() {
     });
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     const emailRegex =
@@ -36,6 +38,7 @@ function Login() {
         icon: "warning",
         title: "Please Fill All Fields",
       });
+
       return;
     }
 
@@ -44,79 +47,50 @@ function Login() {
         icon: "error",
         title: "Invalid Email Address",
       });
+
       return;
     }
 
-    /* Admin Login */
+    try {
+      const response =
+        await loginUser({
+          email: formData.email,
+          password:
+            formData.password,
+        });
 
-    if (
-      formData.email === "admin@foodhub.com" &&
-      formData.password === "admin123"
-    ) {
+      const user =
+        response.data;
+
       localStorage.setItem(
         "user",
-        JSON.stringify({
-          name: "Admin",
-          email: formData.email,
-          role: "admin",
-        })
-      );
-
-      window.dispatchEvent(
-        new Event("storage")
+        JSON.stringify(user)
       );
 
       Swal.fire({
         icon: "success",
-        title: "Admin Login Successful",
-      }).then(() => {
-        navigate("/admin");
+        title: `Welcome ${user.name}`,
       });
 
-      return;
-    }
+      if (
+        user.role ===
+        "admin"
+      ) {
+        navigate("/admin");
+      } else {
+        navigate(
+          "/dashboard"
+        );
+      }
+    } catch (error) {
+      console.error(error);
 
-    /* User Login */
-
-    const users =
-      JSON.parse(localStorage.getItem("users")) || [];
-
-    const foundUser = users.find(
-      (user) =>
-        user.email.toLowerCase() ===
-          formData.email.toLowerCase() &&
-        user.password ===
-          formData.password
-    );
-
-    if (!foundUser) {
       Swal.fire({
         icon: "error",
-        title: "Invalid Email or Password",
+        title:
+          "Invalid Email or Password",
       });
-
-      return;
     }
-
-    localStorage.setItem(
-      "user",
-      JSON.stringify({
-        name: foundUser.name,
-        email: foundUser.email,
-        role: foundUser.role,
-      })
-    );
-
-    window.dispatchEvent(
-      new Event("storage")
-    );
-
-    Swal.fire({
-      icon: "success",
-      title: `Welcome ${foundUser.name}`,
-    }).then(() => {
-      navigate("/dashboard");
-    });
   };
 
   return (
@@ -195,24 +169,6 @@ function Login() {
                   </Link>
 
                 </p>
-
-                <hr />
-
-                <div className="admin-demo">
-
-                  <strong>
-                    Admin Demo Login
-                  </strong>
-
-                  <p>
-                    admin@foodhub.com
-                  </p>
-
-                  <p>
-                    admin123
-                  </p>
-
-                </div>
 
               </div>
 

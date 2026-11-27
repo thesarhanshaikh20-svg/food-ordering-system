@@ -4,123 +4,133 @@ import Swal from "sweetalert2";
 import Navbar from "../Components/Navbar";
 import AdminSidebar from "./AdminSidebar";
 
+import {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from "../Services/api";
+
 import "../Styles/CategoryManagement.css";
 
 function CategoryManagement() {
-  const defaultCategories = [
-    "Pizza",
-    "Burger",
-    "Pasta",
-    "Drinks",
-  ];
-
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
-  const [editIndex, setEditIndex] = useState(null);
+  const [editId, setEditId] = useState(null);
 
-  const [categories, setCategories] = useState(
-    JSON.parse(localStorage.getItem("categories")) ||
-      defaultCategories
-  );
+  const [categories, setCategories] = useState([]);
+
+  const loadCategories = async () => {
+    try {
+      const response =
+        await getCategories();
+
+      setCategories(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
-    localStorage.setItem(
-      "categories",
-      JSON.stringify(categories)
-    );
-  }, [categories]);
+    loadCategories();
+  }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const categoryName = category.trim();
-
-    if (!categoryName) {
+    if (!category.trim()) {
       Swal.fire({
         icon: "warning",
         title: "Enter Category Name",
       });
+
       return;
     }
 
-    const exists = categories.some(
-      (item, index) =>
-        item.toLowerCase() ===
-          categoryName.toLowerCase() &&
-        index !== editIndex
-    );
+    try {
+      if (editId) {
+        await updateCategory(
+          editId,
+          {
+            name: category,
+          }
+        );
 
-    if (exists) {
+        Swal.fire({
+          icon: "success",
+          title: "Category Updated",
+        });
+
+        setEditId(null);
+      } else {
+        await createCategory({
+          name: category,
+        });
+
+        Swal.fire({
+          icon: "success",
+          title: "Category Added",
+        });
+      }
+
+      setCategory("");
+
+      loadCategories();
+    } catch (error) {
+      console.error(error);
+
       Swal.fire({
         icon: "error",
-        title: "Category Already Exists",
-      });
-      return;
-    }
-
-    if (editIndex !== null) {
-      const updated = [...categories];
-
-      updated[editIndex] = categoryName;
-
-      setCategories(updated);
-
-      Swal.fire({
-        icon: "success",
-        title: "Category Updated",
-      });
-
-      setEditIndex(null);
-    } else {
-      setCategories([
-        ...categories,
-        categoryName,
-      ]);
-
-      Swal.fire({
-        icon: "success",
-        title: "Category Added",
+        title: "Operation Failed",
       });
     }
-
-    setCategory("");
   };
 
-  const editCategory = (index) => {
-    setCategory(categories[index]);
-    setEditIndex(index);
+  const editCategoryItem = (
+    categoryObj
+  ) => {
+    setCategory(categoryObj.name);
+
+    setEditId(categoryObj.id);
   };
 
   const cancelEdit = () => {
-    setEditIndex(null);
+    setEditId(null);
+
     setCategory("");
   };
 
-  const deleteCategory = (index) => {
-    Swal.fire({
-      title: "Delete Category?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc3545",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        const updated = categories.filter(
-          (_, i) => i !== index
-        );
+  const deleteCategoryItem = async (
+    id
+  ) => {
+    const result =
+      await Swal.fire({
+        title: "Delete Category?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor:
+          "#dc3545",
+      });
 
-        setCategories(updated);
+    if (result.isConfirmed) {
+      try {
+        await deleteCategory(id);
 
         Swal.fire({
           icon: "success",
           title: "Category Deleted",
         });
+
+        loadCategories();
+      } catch (error) {
+        console.error(error);
       }
-    });
+    }
   };
 
   const filteredCategories =
     categories.filter((item) =>
-      item
+      item.name
         .toLowerCase()
         .includes(search.toLowerCase())
     );
@@ -130,40 +140,60 @@ function CategoryManagement() {
       <Navbar />
 
       <div className="admin-layout">
+
         <AdminSidebar />
 
-        <div className="category-content">
-
+        <div
+          className="category-content"
+        >
           <div className="header-section">
+
             <h1 className="page-title">
               📂 Category Management
             </h1>
 
             <div className="stats-card">
-              <span>Total Categories</span>
-              <h3>{categories.length}</h3>
+
+              <span>
+                Total Categories
+              </span>
+
+              <h3>
+                {
+                  categories.length
+                }
+              </h3>
+
             </div>
+
           </div>
+
+          {/* Form */}
 
           <div className="custom-card">
 
             <h4>
-              {editIndex !== null
+              {editId
                 ? "Update Category"
                 : "Add New Category"}
             </h4>
 
             <form
-              onSubmit={handleSubmit}
+              onSubmit={
+                handleSubmit
+              }
               className="category-form"
             >
+
               <input
                 type="text"
                 className="form-control"
                 placeholder="Enter Category Name"
                 value={category}
                 onChange={(e) =>
-                  setCategory(e.target.value)
+                  setCategory(
+                    e.target.value
+                  )
                 }
               />
 
@@ -171,35 +201,46 @@ function CategoryManagement() {
                 type="submit"
                 className="btn btn-success"
               >
-                {editIndex !== null
+                {editId
                   ? "Update"
                   : "Add"}
               </button>
 
-              {editIndex !== null && (
+              {editId && (
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={cancelEdit}
+                  onClick={
+                    cancelEdit
+                  }
                 >
                   Cancel
                 </button>
               )}
+
             </form>
 
           </div>
 
+          {/* Search */}
+
           <div className="custom-card">
+
             <input
               type="text"
               className="form-control"
               placeholder="🔍 Search Category..."
               value={search}
               onChange={(e) =>
-                setSearch(e.target.value)
+                setSearch(
+                  e.target.value
+                )
               }
             />
+
           </div>
+
+          {/* Table */}
 
           <div className="custom-card">
 
@@ -210,7 +251,7 @@ function CategoryManagement() {
                 <thead>
                   <tr>
                     <th>ID</th>
-                    <th>Category Name</th>
+                    <th>Name</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
@@ -218,61 +259,74 @@ function CategoryManagement() {
 
                 <tbody>
 
-                  {filteredCategories.length === 0 ? (
+                  {filteredCategories.length ===
+                  0 ? (
                     <tr>
                       <td
                         colSpan="4"
-                        className="text-center py-4"
+                        className="text-center"
                       >
-                        No Category Found
+                        No Categories Found
                       </td>
                     </tr>
                   ) : (
                     filteredCategories.map(
-                      (item, index) => {
-                        const realIndex =
-                          categories.indexOf(item);
+                      (
+                        item
+                      ) => (
+                        <tr
+                          key={
+                            item.id
+                          }
+                        >
+                          <td>
+                            {
+                              item.id
+                            }
+                          </td>
 
-                        return (
-                          <tr key={index}>
-                            <td>
-                              {index + 1}
-                            </td>
+                          <td>
+                            {
+                              item.name
+                            }
+                          </td>
 
-                            <td>{item}</td>
+                          <td>
 
-                            <td>
-                              <span className="badge bg-success">
-                                Active
-                              </span>
-                            </td>
+                            <span className="badge bg-success">
+                              Active
+                            </span>
 
-                            <td>
-                              <button
-                                className="btn btn-primary btn-sm me-2"
-                                onClick={() =>
-                                  editCategory(
-                                    realIndex
-                                  )
-                                }
-                              >
-                                ✏ Edit
-                              </button>
+                          </td>
 
-                              <button
-                                className="btn btn-danger btn-sm"
-                                onClick={() =>
-                                  deleteCategory(
-                                    realIndex
-                                  )
-                                }
-                              >
-                                🗑 Delete
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      }
+                          <td>
+
+                            <button
+                              className="btn btn-primary btn-sm me-2"
+                              onClick={() =>
+                                editCategoryItem(
+                                  item
+                                )
+                              }
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              className="btn btn-danger btn-sm"
+                              onClick={() =>
+                                deleteCategoryItem(
+                                  item.id
+                                )
+                              }
+                            >
+                              Delete
+                            </button>
+
+                          </td>
+
+                        </tr>
+                      )
                     )
                   )}
 
@@ -285,6 +339,7 @@ function CategoryManagement() {
           </div>
 
         </div>
+
       </div>
     </>
   );
