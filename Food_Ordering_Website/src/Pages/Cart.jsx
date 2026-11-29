@@ -1,27 +1,63 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 
+import "../Styles/Cart.css";
+
 function Cart() {
-  const [cartItems, setCartItems] = useState(
-    JSON.parse(localStorage.getItem("cart")) || [],
-  );
+  const [cartItems, setCartItems] = useState([]);
+
+  useEffect(() => {
+    const savedCart =
+      JSON.parse(localStorage.getItem("cart")) || [];
+
+    const mergedCart = [];
+
+    savedCart.forEach((item) => {
+      const existingItem = mergedCart.find(
+        (product) => product.id === item.id
+      );
+
+      if (existingItem) {
+        existingItem.quantity +=
+          item.quantity || 1;
+      } else {
+        mergedCart.push({
+          ...item,
+          quantity:
+            item.quantity || 1,
+        });
+      }
+    });
+
+    localStorage.setItem(
+      "cart",
+      JSON.stringify(mergedCart)
+    );
+
+    setCartItems(mergedCart);
+  }, []);
 
   const updateCart = (updatedCart) => {
     setCartItems(updatedCart);
 
-    localStorage.setItem("cart", JSON.stringify(updatedCart));
+    localStorage.setItem(
+      "cart",
+      JSON.stringify(updatedCart)
+    );
 
-    window.dispatchEvent(new Event("cartUpdated"));
+    window.dispatchEvent(
+      new Event("cartUpdated")
+    );
   };
 
   const increaseQty = (index) => {
     const updatedCart = [...cartItems];
 
-    updatedCart[index].quantity = (updatedCart[index].quantity || 1) + 1;
+    updatedCart[index].quantity += 1;
 
     updateCart(updatedCart);
   };
@@ -29,7 +65,7 @@ function Cart() {
   const decreaseQty = (index) => {
     const updatedCart = [...cartItems];
 
-    if ((updatedCart[index].quantity || 1) > 1) {
+    if (updatedCart[index].quantity > 1) {
       updatedCart[index].quantity -= 1;
 
       updateCart(updatedCart);
@@ -39,12 +75,11 @@ function Cart() {
   const removeItem = (index) => {
     Swal.fire({
       title: "Remove Item?",
-      text: "Do you want to remove this item?",
+      text: "This item will be removed.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
-      cancelButtonColor: "#6c757d",
-      confirmButtonText: "Yes, Remove",
+      confirmButtonText: "Remove",
     }).then((result) => {
       if (result.isConfirmed) {
         const updatedCart = [...cartItems];
@@ -55,8 +90,7 @@ function Cart() {
 
         Swal.fire({
           icon: "success",
-          title: "Removed",
-          text: "Item removed successfully",
+          title: "Item Removed",
         });
       }
     });
@@ -65,18 +99,20 @@ function Cart() {
   const clearCart = () => {
     Swal.fire({
       title: "Clear Cart?",
-      text: "All items will be removed",
+      text: "All products will be removed.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
-      confirmButtonText: "Yes, Clear",
+      confirmButtonText: "Clear",
     }).then((result) => {
       if (result.isConfirmed) {
         localStorage.removeItem("cart");
 
         setCartItems([]);
 
-        window.dispatchEvent(new Event("cartUpdated"));
+        window.dispatchEvent(
+          new Event("cartUpdated")
+        );
 
         Swal.fire({
           icon: "success",
@@ -87,95 +123,193 @@ function Cart() {
   };
 
   const totalAmount = cartItems.reduce(
-    (total, item) => total + item.price * (item.quantity || 1),
-    0,
+    (total, item) =>
+      total +
+      item.price * item.quantity,
+    0
   );
 
   return (
     <>
       <Navbar />
 
-      <div className="container my-5">
-        <h1 className="text-center mb-4">Shopping Cart</h1>
+      <section className="cart-page">
+        <div className="container">
 
-        {cartItems.length === 0 ? (
-          <div className="alert alert-warning text-center">Cart is Empty</div>
-        ) : (
-          <>
-            <div className="table-responsive">
-              <table className="table table-bordered table-striped">
-                <thead className="table-dark">
-                  <tr>
-                    <th>#</th>
-                    <th>Food</th>
-                    <th>Category</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
+          <div className="cart-header">
+            <h1>Shopping Cart</h1>
+            <p>
+              Review your selected items
+            </p>
+          </div>
 
-                <tbody>
-                  {cartItems.map((item, index) => (
-                    <tr key={index}>
-                      <td>{index + 1}</td>
+          {cartItems.length === 0 ? (
+            <div className="empty-cart">
+              <h3>
+                🛒 Your Cart Is Empty
+              </h3>
 
-                      <td>{item.name}</td>
+              <p>
+                Add some delicious food
+                to get started.
+              </p>
 
-                      <td>{item.category}</td>
+              <Link
+                to="/menu"
+                className="browse-btn"
+              >
+                Browse Menu
+              </Link>
+            </div>
+          ) : (
+            <div className="row">
 
-                      <td>
-                        <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => decreaseQty(index)}
-                        >
-                          -
-                        </button>
+              <div className="col-lg-8">
 
-                        <span className="mx-3 fw-bold">
-                          {item.quantity || 1}
+                {cartItems.map(
+                  (item, index) => (
+                    <div
+                      key={index}
+                      className="cart-card"
+                    >
+                      <img
+                        src={
+                          item.image ||
+                          "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600"
+                        }
+                        alt={item.name}
+                        className="cart-image"
+                      />
+
+                      <div className="cart-info">
+
+                        <span className="cart-category">
+                          {item.category}
                         </span>
 
-                        <button
-                          className="btn btn-success btn-sm"
-                          onClick={() => increaseQty(index)}
-                        >
-                          +
-                        </button>
-                      </td>
+                        <h4>
+                          {item.name}
+                        </h4>
 
-                      <td>₹{item.price * (item.quantity || 1)}</td>
+                        <h5>
+                          ₹{item.price}
+                        </h5>
 
-                      <td>
+                        <div className="qty-controls">
+
+                          <button
+                            onClick={() =>
+                              decreaseQty(
+                                index
+                              )
+                            }
+                          >
+                            -
+                          </button>
+
+                          <span>
+                            {
+                              item.quantity
+                            }
+                          </span>
+
+                          <button
+                            onClick={() =>
+                              increaseQty(
+                                index
+                              )
+                            }
+                          >
+                            +
+                          </button>
+
+                        </div>
+
+                      </div>
+
+                      <div className="cart-right">
+
+                        <h4>
+                          ₹
+                          {item.price *
+                            item.quantity}
+                        </h4>
+
                         <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => removeItem(index)}
+                          className="remove-btn"
+                          onClick={() =>
+                            removeItem(
+                              index
+                            )
+                          }
                         >
                           Remove
                         </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
 
-            <div className="d-flex justify-content-between align-items-center mt-4 flex-wrap">
-              <h3 className="text-success">Total : ₹{totalAmount}</h3>
+                      </div>
 
-              <div>
-                <button className="btn btn-secondary me-2" onClick={clearCart}>
-                  Clear Cart
-                </button>
+                    </div>
+                  )
+                )}
 
-                <Link to="/place-order" className="btn btn-success">
-                  Place Order
-                </Link>
               </div>
+
+              <div className="col-lg-4">
+
+                <div className="summary-card">
+
+                  <h3>
+                    Order Summary
+                  </h3>
+
+                  <div className="summary-row">
+                    <span>
+                      Total Items
+                    </span>
+
+                    <strong>
+                      {
+                        cartItems.length
+                      }
+                    </strong>
+                  </div>
+
+                  <div className="summary-row">
+                    <span>
+                      Total Amount
+                    </span>
+
+                    <strong>
+                      ₹
+                      {
+                        totalAmount
+                      }
+                    </strong>
+                  </div>
+
+                  <button
+                    className="clear-btn"
+                    onClick={clearCart}
+                  >
+                    Clear Cart
+                  </button>
+
+                  <Link
+                    to="/place-order"
+                    className="checkout-btn"
+                  >
+                    Place Order
+                  </Link>
+
+                </div>
+
+              </div>
+
             </div>
-          </>
-        )}
-      </div>
+          )}
+
+        </div>
+      </section>
 
       <Footer />
     </>
