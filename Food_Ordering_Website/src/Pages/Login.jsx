@@ -1,6 +1,15 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import {
+  FaEnvelope,
+  FaLock,
+  FaEye,
+  FaEyeSlash,
+  FaSignInAlt,
+  FaUtensils,
+} from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
@@ -12,84 +21,99 @@ import "../Styles/Login.css";
 function Login() {
   const navigate = useNavigate();
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
+    setFormData((previous) => ({
+      ...previous,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    const emailRegex =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const email = formData.email.trim();
+    const password = formData.password;
 
-    if (
-      !formData.email.trim() ||
-      !formData.password.trim()
-    ) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email || !password.trim()) {
       Swal.fire({
         icon: "warning",
-        title: "Please Fill All Fields",
+        title: "Missing Information",
+        text: "Please enter your email and password.",
+        confirmButtonColor: "#ff6b35",
       });
-
       return;
     }
 
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(email)) {
       Swal.fire({
-        icon: "error",
-        title: "Invalid Email Address",
+        icon: "warning",
+        title: "Invalid Email",
+        text: "Please enter a valid email address.",
+        confirmButtonColor: "#ff6b35",
       });
-
       return;
     }
 
     try {
-      const response =
-        await loginUser({
-          email: formData.email,
-          password:
-            formData.password,
-        });
+      setLoading(true);
 
-      const user =
-        response.data;
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(user)
-      );
-
-      Swal.fire({
-        icon: "success",
-        title: `Welcome ${user.name}`,
+      const response = await loginUser({
+        email,
+        password,
       });
 
-      if (
-        user.role ===
-        "admin"
-      ) {
+      const user = response.data;
+
+      localStorage.setItem("user", JSON.stringify(user));
+
+      await Swal.fire({
+        icon: "success",
+        title: `Welcome ${user.name || "Back"}!`,
+        text: "Login successful.",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+
+      if (user.role === "admin") {
         navigate("/admin");
       } else {
-        navigate(
-          "/dashboard"
-        );
+        navigate("/dashboard");
       }
     } catch (error) {
-      console.error(error);
+      console.error("Login error:", error);
 
-      Swal.fire({
-        icon: "error",
-        title:
-          "Invalid Email or Password",
-      });
+      if (
+        error.code === "ERR_NETWORK" ||
+        error.message === "Network Error"
+      ) {
+        Swal.fire({
+          icon: "error",
+          title: "Server Not Connected",
+          text: "Login will work once the Django backend is connected.",
+          confirmButtonColor: "#ff6b35",
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Login Failed",
+          text:
+            error.response?.data?.detail ||
+            "Invalid email or password. Please try again.",
+          confirmButtonColor: "#ff6b35",
+        });
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -97,77 +121,118 @@ function Login() {
     <>
       <Navbar />
 
-      <div className="login-page">
-
+      <section className="login-page">
         <div className="container">
 
-          <div className="row justify-content-center">
+          <div className="row justify-content-center align-items-center">
 
-            <div className="col-md-6 col-lg-5">
+            <div className="col-md-8 col-lg-5">
 
               <div className="login-card">
 
+                <div className="login-icon">
+                  <FaUtensils />
+                </div>
+
+                <span className="login-welcome">
+                  WELCOME BACK
+                </span>
+
                 <h2 className="login-title">
-                  Welcome Back 👋
+                  Login to FoodHub
                 </h2>
 
                 <p className="login-subtitle">
-                  Login to continue ordering delicious food
+                  Sign in to continue ordering your favourite food.
                 </p>
 
                 <form onSubmit={handleLogin}>
 
-                  <div className="mb-3">
+                  <div className="login-form-group">
 
-                    <label className="form-label">
+                    <label htmlFor="login-email">
                       Email Address
                     </label>
 
-                    <input
-                      type="email"
-                      className="form-control"
-                      name="email"
-                      placeholder="Enter Email"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
+                    <div className="login-input-wrapper">
+                      <FaEnvelope />
+
+                      <input
+                        id="login-email"
+                        type="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        autoComplete="email"
+                      />
+                    </div>
 
                   </div>
 
-                  <div className="mb-4">
+                  <div className="login-form-group">
 
-                    <label className="form-label">
+                    <label htmlFor="login-password">
                       Password
                     </label>
 
-                    <input
-                      type="password"
-                      className="form-control"
-                      name="password"
-                      placeholder="Enter Password"
-                      value={formData.password}
-                      onChange={handleChange}
-                    />
+                    <div className="login-input-wrapper">
+                      <FaLock />
+
+                      <input
+                        id="login-password"
+                        type={showPassword ? "text" : "password"}
+                        name="password"
+                        placeholder="Enter your password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        autoComplete="current-password"
+                      />
+
+                      <button
+                        type="button"
+                        className="password-toggle"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                      >
+                        {showPassword ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
 
                   </div>
 
                   <button
                     type="submit"
                     className="login-btn"
+                    disabled={loading}
                   >
-                    Login
+                    {loading ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" />
+                        Logging In...
+                      </>
+                    ) : (
+                      <>
+                        <FaSignInAlt className="me-2" />
+                        Login Now
+                      </>
+                    )}
                   </button>
 
                 </form>
 
+                <div className="login-divider">
+                  <span>NEW TO FOODHUB?</span>
+                </div>
+
                 <p className="register-link">
-
                   Don't have an account?
-
+                  {" "}
                   <Link to="/register">
-                    Register Here
+                    Create Account
                   </Link>
-
                 </p>
 
               </div>
@@ -177,8 +242,7 @@ function Login() {
           </div>
 
         </div>
-
-      </div>
+      </section>
 
       <Footer />
     </>

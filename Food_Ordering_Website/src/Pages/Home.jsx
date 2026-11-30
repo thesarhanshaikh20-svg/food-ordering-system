@@ -1,268 +1,356 @@
+
 import { Link } from "react-router-dom";
+import { FaArrowRight, FaStar, FaClock, FaTruck, FaLeaf, FaUtensils, FaInstagram, FaHeart } from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 
 import "../Styles/Home.css";
 
+const categories = [
+  { icon: "🍕", name: "Pizza", count: "12+ Items" },
+  { icon: "🍔", name: "Burgers", count: "15+ Items" },
+  { icon: "🍝", name: "Pasta", count: "10+ Items" },
+  { icon: "🥤", name: "Drinks", count: "8+ Items" },
+];
+
+const foods = [
+  {
+    name: "Cheese Pizza",
+    description: "Loaded with cheese and fresh toppings",
+    price: 299,
+    rating: "4.9",
+    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700",
+    tag: "Bestseller",
+  },
+  {
+    name: "Classic Burger",
+    description: "Crispy patty with delicious fresh veggies",
+    price: 199,
+    rating: "4.8",
+    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700",
+    tag: "Popular",
+  },
+  {
+    name: "Creamy Pasta",
+    description: "Rich white sauce with Italian flavours",
+    price: 249,
+    rating: "4.9",
+    image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=700",
+    tag: "Chef's Choice",
+  },
+];
+
 function Home() {
   return (
     <>
       <Navbar />
 
-      {/* Hero Section */}
+      <main className="foodhub-home">
 
-      <section className="hero-section">
-        <div className="container">
-          <div className="row align-items-center">
+        {/* HERO SECTION */}
+        <section className="fh-hero">
+          <div className="container">
+            <div className="row align-items-center">
 
-            <div className="col-lg-6">
-              <span className="hero-badge">
-                🚀 Fast Delivery in 30 Minutes
-              </span>
+              <div className="col-lg-6 fh-hero-content">
+                <span className="fh-eyebrow">
+                  <FaStar /> GOOD FOOD, GOOD MOOD
+                </span>
 
-              <h1 className="hero-title">
-                Delicious Food Delivered
-                <span> To Your Doorstep</span>
-              </h1>
+                <h1>
+                  Delicious food.
+                  <span> Delivered with love.</span>
+                </h1>
 
-              <p className="hero-text">
-                Order your favorite meals from the best
-                restaurants near you and enjoy quick delivery.
-              </p>
+                <p>
+                  Discover amazing flavours, explore your favourite
+                  dishes and get fresh food delivered right to your
+                  doorstep.
+                </p>
 
-              <div className="hero-buttons">
-                <Link
-                  to="/menu"
-                  className="btn btn-warning btn-lg"
-                >
-                  Explore Menu
+                <div className="fh-hero-actions">
+                  <Link to="/menu" className="fh-primary-btn">
+                    Explore Menu <FaArrowRight />
+                  </Link>
+
+                  <Link to="/cart" className="fh-secondary-btn">
+                    View Cart
+                  </Link>
+                </div>
+
+                <div className="fh-trust-row">
+                  <div>
+                    <FaStar className="fh-star" />
+                    <strong>4.9/5</strong>
+                    <small>Customer Rating</small>
+                  </div>
+
+                  <div>
+                    <FaClock />
+                    <strong>30 Min</strong>
+                    <small>Fast Delivery</small>
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-lg-6 fh-hero-visual">
+                <div className="fh-image-circle"></div>
+
+                <img
+                  src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1000"
+                  alt="Delicious freshly prepared pizza"
+                  className="fh-hero-image"
+                />
+
+                <div className="fh-floating-card fh-card-top">
+                  <span>⭐</span>
+                  <div>
+                    <strong>Top Rated</strong>
+                    <small>Fresh & Delicious</small>
+                  </div>
+                </div>
+
+                <div className="fh-floating-card fh-card-bottom">
+                  <span>🚀</span>
+                  <div>
+                    <strong>Fast Delivery</strong>
+                    <small>At your doorstep</small>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div className="fh-hero-decoration"></div>
+        </section>
+
+        {/* BENEFITS STRIP */}
+        <section className="fh-benefits">
+          <div className="container">
+            <div className="row text-center">
+
+              <div className="col-md-4 fh-benefit">
+                <FaTruck />
+                <span>Fast Delivery</span>
+              </div>
+
+              <div className="col-md-4 fh-benefit">
+                <FaLeaf />
+                <span>Fresh Ingredients</span>
+              </div>
+
+              <div className="col-md-4 fh-benefit">
+                <FaUtensils />
+                <span>Quality Food</span>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* CATEGORIES */}
+        <section className="fh-section fh-categories">
+          <div className="container">
+
+            <div className="fh-section-heading">
+              <div>
+                <span className="fh-label">WHAT'S ON YOUR MIND?</span>
+                <h2>Explore Categories</h2>
+                <p>Find something delicious for every craving.</p>
+              </div>
+
+              <Link to="/menu" className="fh-text-link">
+                View All <FaArrowRight />
+              </Link>
+            </div>
+
+            <div className="row">
+              {categories.map((category, index) => (
+                <div className="col-lg-3 col-6 mb-4" key={category.name}>
+                  <Link
+                    to="/menu"
+                    className="fh-category-card"
+                    style={{ "--card-delay": `${index * 0.12}s` }}
+                  >
+                    <span className="fh-category-icon">
+                      {category.icon}
+                    </span>
+                    <h4>{category.name}</h4>
+                    <small>{category.count}</small>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </section>
+
+        {/* POPULAR FOOD */}
+        <section className="fh-section fh-popular">
+          <div className="container">
+
+            <div className="fh-section-heading">
+              <div>
+                <span className="fh-label">CUSTOMER FAVOURITES</span>
+                <h2>Popular Dishes</h2>
+                <p>Delicious choices loved by our customers.</p>
+              </div>
+
+              <Link to="/menu" className="fh-text-link">
+                Full Menu <FaArrowRight />
+              </Link>
+            </div>
+
+            <div className="row">
+              {foods.map((food, index) => (
+                <div className="col-lg-4 col-md-6 mb-4" key={food.name}>
+                  <div
+                    className="fh-food-card"
+                    style={{ "--card-delay": `${index * 0.12}s` }}
+                  >
+                    <div className="fh-food-image-wrap">
+                      <img src={food.image} alt={food.name} />
+
+                      <span className="fh-food-tag">{food.tag}</span>
+
+                      <span className="fh-food-rating">
+                        <FaStar /> {food.rating}
+                      </span>
+                    </div>
+
+                    <div className="fh-food-details">
+                      <h4>{food.name}</h4>
+                      <p>{food.description}</p>
+
+                      <div className="fh-food-bottom">
+                        <strong>₹{food.price}</strong>
+
+                        <Link
+                          to="/menu"
+                          className="fh-add-btn"
+                        >
+                          Explore <FaArrowRight />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </section>
+
+        {/* PROMO SECTION */}
+        <section className="fh-promo">
+          <div className="container">
+            <div className="fh-promo-inner">
+
+              <div>
+                <span className="fh-label">A LITTLE SOMETHING FOR YOU</span>
+                <h2>Good food makes every moment special.</h2>
+                <p>
+                  Explore our menu and discover your next favourite meal.
+                </p>
+
+                <Link to="/menu" className="fh-primary-btn">
+                  Order Your Favourite <FaArrowRight />
                 </Link>
+              </div>
 
-                <Link
-                  to="/cart"
-                  className="btn btn-outline-light btn-lg"
-                >
-                  Order Now
-                </Link>
+              <div className="fh-promo-emoji">🍔</div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* WHY CHOOSE US */}
+        <section className="fh-section fh-why">
+          <div className="container">
+
+            <div className="fh-section-heading justify-content-center text-center">
+              <div>
+                <span className="fh-label">WHY FOODHUB?</span>
+                <h2>Food You Love, Service You Trust</h2>
+                <p>We make every food experience special.</p>
               </div>
             </div>
 
-            <div className="col-lg-6 text-center">
-              <img
-                src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900"
-                alt="Pizza"
-                className="hero-image"
-              />
-            </div>
+            <div className="row">
 
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-
-      <section className="categories-section">
-        <div className="container">
-
-          <h2 className="section-title">
-            Browse Categories
-          </h2>
-
-          <div className="row">
-
-            <div className="col-md-3 col-6 mb-4">
-              <Link to="/menu" className="category-card">
-                <div className="category-icon">🍕</div>
-                <h5>Pizza</h5>
-                <small>Explore Pizza</small>
-              </Link>
-            </div>
-
-            <div className="col-md-3 col-6 mb-4">
-              <Link to="/menu" className="category-card">
-                <div className="category-icon">🍔</div>
-                <h5>Burger</h5>
-                <small>Explore Burger</small>
-              </Link>
-            </div>
-
-            <div className="col-md-3 col-6 mb-4">
-              <Link to="/menu" className="category-card">
-                <div className="category-icon">🍝</div>
-                <h5>Pasta</h5>
-                <small>Explore Pasta</small>
-              </Link>
-            </div>
-
-            <div className="col-md-3 col-6 mb-4">
-              <Link to="/menu" className="category-card">
-                <div className="category-icon">🥤</div>
-                <h5>Drinks</h5>
-                <small>Explore Drinks</small>
-              </Link>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* Featured Foods */}
-
-      <section className="featured-section">
-        <div className="container">
-
-          <h2 className="section-title">
-            Popular Foods
-          </h2>
-
-          <div className="row">
-
-            <div className="col-md-4 mb-4">
-              <div className="food-card-home">
-                <img
-                  src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600"
-                  alt="Pizza"
-                />
-
-                <div className="food-content">
-                  <h5>Cheese Pizza</h5>
-                  <p>₹299</p>
+              <div className="col-md-4 mb-4">
+                <div className="fh-feature">
+                  <div className="fh-feature-icon">🚀</div>
+                  <h4>Lightning Fast</h4>
+                  <p>Enjoy convenient and quick food delivery.</p>
                 </div>
               </div>
-            </div>
 
-            <div className="col-md-4 mb-4">
-              <div className="food-card-home">
-                <img
-                  src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
-                  alt="Burger"
-                />
-
-                <div className="food-content">
-                  <h5>Veg Burger</h5>
-                  <p>₹199</p>
+              <div className="col-md-4 mb-4">
+                <div className="fh-feature">
+                  <div className="fh-feature-icon">🥗</div>
+                  <h4>Fresh & Tasty</h4>
+                  <p>Delicious meals made with fresh ingredients.</p>
                 </div>
               </div>
-            </div>
 
-            <div className="col-md-4 mb-4">
-              <div className="food-card-home">
-                <img
-                  src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600"
-                  alt="Pasta"
-                />
-
-                <div className="food-content">
-                  <h5>White Sauce Pasta</h5>
-                  <p>₹249</p>
+              <div className="col-md-4 mb-4">
+                <div className="fh-feature">
+                  <div className="fh-feature-icon">❤️</div>
+                  <h4>Made With Love</h4>
+                  <p>Every order deserves care and attention.</p>
                 </div>
               </div>
-            </div>
 
+            </div>
           </div>
+        </section>
 
-        </div>
-      </section>
+        {/* STATISTICS */}
+        <section className="fh-stats">
+          <div className="container">
+            <div className="row text-center">
 
-      {/* Why Choose Us */}
-
-      <section className="features-section">
-        <div className="container">
-          <h2 className="section-title">
-            Why Choose Us
-          </h2>
-
-          <div className="row">
-
-            <div className="col-md-4 mb-4">
-              <div className="feature-card">
-                <h1>🚚</h1>
-                <h4>Fast Delivery</h4>
-                <p>
-                  Get food delivered within minutes.
-                </p>
+              <div className="col-6 col-md-3">
+                <h2>500+</h2>
+                <p>Happy Customers</p>
               </div>
-            </div>
 
-            <div className="col-md-4 mb-4">
-              <div className="feature-card">
-                <h1>🍽️</h1>
-                <h4>Fresh Food</h4>
-                <p>
-                  Prepared using fresh ingredients.
-                </p>
+              <div className="col-6 col-md-3">
+                <h2>120+</h2>
+                <p>Food Items</p>
               </div>
-            </div>
 
-            <div className="col-md-4 mb-4">
-              <div className="feature-card">
-                <h1>⭐</h1>
-                <h4>Best Quality</h4>
-                <p>
-                  Top quality meals at affordable prices.
-                </p>
+              <div className="col-6 col-md-3">
+                <h2>50+</h2>
+                <p>Food Categories</p>
               </div>
-            </div>
 
+              <div className="col-6 col-md-3">
+                <h2>24/7</h2>
+                <p>Customer Support</p>
+              </div>
+
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Stats */}
+        {/* FINAL CTA */}
+        <section className="fh-final-cta">
+          <div className="container text-center">
+            <FaHeart className="fh-cta-heart" />
+            <h2>Your next favourite meal is waiting!</h2>
+            <p>Good food is just one click away.</p>
 
-      <section className="stats-section">
-        <div className="container">
-          <div className="row text-center">
-
-            <div className="col-md-3 col-6">
-              <h2>500+</h2>
-              <p>Customers</p>
-            </div>
-
-            <div className="col-md-3 col-6">
-              <h2>120+</h2>
-              <p>Food Items</p>
-            </div>
-
-            <div className="col-md-3 col-6">
-              <h2>50+</h2>
-              <p>Categories</p>
-            </div>
-
-            <div className="col-md-3 col-6">
-              <h2>24/7</h2>
-              <p>Support</p>
-            </div>
-
+            <Link to="/menu" className="fh-primary-btn">
+              Discover Food <FaArrowRight />
+            </Link>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-
-      <section className="cta-section">
-        <div className="container text-center">
-
-          <h2>
-            Hungry? Order Your Favorite Food Now!
-          </h2>
-
-          <p>
-            Explore our delicious menu and enjoy
-            instant delivery.
-          </p>
-
-          <Link
-            to="/menu"
-            className="btn btn-warning btn-lg"
-          >
-            Order Now
-          </Link>
-
-        </div>
-      </section>
+      </main>
 
       <Footer />
     </>

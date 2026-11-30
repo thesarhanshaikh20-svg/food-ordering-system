@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // User Pages
@@ -10,6 +11,7 @@ import FoodDetails from "./Pages/FoodDetails";
 import Cart from "./Pages/Cart";
 import PlaceOrder from "./Pages/PlaceOrder";
 import MyOrders from "./Pages/MyOrders";
+import Contact from "./Pages/Contact";
 
 // Admin Pages
 import AdminDashboard from "./Admin/AdminDashboard";
@@ -21,7 +23,6 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* User Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -34,6 +35,7 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/place-order" element={<PlaceOrder />} />
         <Route path="/my-orders" element={<MyOrders />} />
+        <Route path="/contact" element={<Contact />} />
 
         {/* Admin Routes */}
         <Route path="/admin" element={<AdminDashboard />} />
@@ -52,7 +54,6 @@ function App() {
 
         {/* Not Found Route */}
         <Route path="*" element={<Home />} />
-
       </Routes>
     </BrowserRouter>
   );

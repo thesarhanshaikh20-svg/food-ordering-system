@@ -1,3 +1,7 @@
+
+import { useState } from "react";
+import Swal from "sweetalert2";
+
 import {
   FaPhoneAlt,
   FaEnvelope,
@@ -5,6 +9,8 @@ import {
   FaFacebook,
   FaInstagram,
   FaLinkedin,
+  FaPaperPlane,
+  FaClock,
 } from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
@@ -13,15 +19,90 @@ import Footer from "../Components/Footer";
 import "../Styles/Contact.css";
 
 function Contact() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.subject.trim() ||
+      !formData.message.trim()
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "All Fields Required",
+        text: "Please fill in all fields.",
+      });
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(formData.email)) {
+      Swal.fire({
+        icon: "error",
+        title: "Invalid Email",
+        text: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    if (formData.message.trim().length < 10) {
+      Swal.fire({
+        icon: "warning",
+        title: "Message Too Short",
+        text: "Please write at least 10 characters.",
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await Swal.fire({
+        icon: "success",
+        title: "Form Submitted!",
+        text: "Your message passed validation. Message delivery will be enabled after backend integration.",
+        confirmButtonColor: "#ff6b35",
+      });
+
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
 
-      {/* Hero Section */}
-
       <section className="contact-hero">
         <div className="container text-center">
-          <h1>Contact Us</h1>
+          <span className="contact-badge">GET IN TOUCH</span>
+          <h1>Contact <span>Us</span></h1>
 
           <p>
             Have questions, feedback, or need support?
@@ -30,148 +111,192 @@ function Contact() {
         </div>
       </section>
 
-      {/* Contact Info */}
-
       <section className="contact-info-section">
         <div className="container">
+          <div className="row g-4">
 
-          <div className="row">
-
-            <div className="col-md-4 mb-4">
+            <div className="col-lg-4 col-md-6">
               <div className="contact-card">
-                <FaPhoneAlt className="contact-icon" />
-
+                <div className="contact-icon-box">
+                  <FaPhoneAlt />
+                </div>
                 <h4>Phone</h4>
-
                 <p>+91 9876543210</p>
               </div>
             </div>
 
-            <div className="col-md-4 mb-4">
+            <div className="col-lg-4 col-md-6">
               <div className="contact-card">
-                <FaEnvelope className="contact-icon" />
-
+                <div className="contact-icon-box">
+                  <FaEnvelope />
+                </div>
                 <h4>Email</h4>
-
                 <p>support@foodhub.com</p>
               </div>
             </div>
 
-            <div className="col-md-4 mb-4">
+            <div className="col-lg-4 col-md-6">
               <div className="contact-card">
-                <FaMapMarkerAlt className="contact-icon" />
-
+                <div className="contact-icon-box">
+                  <FaMapMarkerAlt />
+                </div>
                 <h4>Address</h4>
-
-                <p>
-                  Mogri, Anand,
-                  Gujarat, India
-                </p>
+                <p>Mogri, Anand, Gujarat, India</p>
               </div>
             </div>
 
           </div>
-
         </div>
       </section>
-
-      {/* Contact Form */}
 
       <section className="contact-form-section">
         <div className="container">
+          <div className="row align-items-center g-5">
 
-          <div className="contact-form-box">
+            <div className="col-lg-5">
+              <div className="contact-side-content">
+                <span className="contact-small-heading">
+                  CONTACT FOODHUB
+                </span>
 
-            <h2>Send Us a Message</h2>
+                <h2>
+                  Let's Start a <span>Conversation</span>
+                </h2>
 
-            <form>
+                <p>
+                  Your feedback matters to us. Send your
+                  questions or suggestions and help us
+                  improve your FoodHub experience.
+                </p>
 
-              <div className="row">
+                <div className="contact-extra-info">
+                  <div>
+                    <FaClock />
+                    <span>Customer Support: 9 AM - 9 PM</span>
+                  </div>
 
-                <div className="col-md-6 mb-3">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Your Name"
-                  />
+                  <div>
+                    <FaEnvelope />
+                    <span>support@foodhub.com</span>
+                  </div>
                 </div>
-
-                <div className="col-md-6 mb-3">
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="Your Email"
-                  />
-                </div>
-
-                <div className="col-12 mb-3">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Subject"
-                  />
-                </div>
-
-                <div className="col-12 mb-3">
-                  <textarea
-                    rows="5"
-                    className="form-control"
-                    placeholder="Write your message..."
-                  ></textarea>
-                </div>
-
-                <div className="col-12">
-                  <button
-                    type="submit"
-                    className="btn contact-btn"
-                  >
-                    Send Message
-                  </button>
-                </div>
-
               </div>
+            </div>
 
-            </form>
+            <div className="col-lg-7">
+              <div className="contact-form-box">
+                <h3>Send Us a Message</h3>
+
+                <p className="contact-form-subtitle">
+                  Fill out the form below.
+                </p>
+
+                <form onSubmit={handleSubmit}>
+                  <div className="row">
+
+                    <div className="col-md-6 mb-3">
+                      <label>Your Name</label>
+                      <input
+                        type="text"
+                        name="name"
+                        className="form-control"
+                        placeholder="Enter your name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        maxLength={60}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-md-6 mb-3">
+                      <label>Your Email</label>
+                      <input
+                        type="email"
+                        name="email"
+                        className="form-control"
+                        placeholder="Enter your email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-12 mb-3">
+                      <label>Subject</label>
+                      <input
+                        type="text"
+                        name="subject"
+                        className="form-control"
+                        placeholder="Enter subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        maxLength={100}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-12 mb-3">
+                      <label>Your Message</label>
+                      <textarea
+                        name="message"
+                        rows="5"
+                        className="form-control"
+                        placeholder="Write your message..."
+                        value={formData.message}
+                        onChange={handleChange}
+                        maxLength={1000}
+                        required
+                      />
+                    </div>
+
+                    <div className="col-12">
+                      <button
+                        type="submit"
+                        className="contact-btn"
+                        disabled={loading}
+                      >
+                        {loading ? "Please Wait..." : "Send Message"}
+                        <FaPaperPlane />
+                      </button>
+                    </div>
+
+                  </div>
+                </form>
+              </div>
+            </div>
 
           </div>
-
         </div>
       </section>
-
-      {/* Social Media */}
 
       <section className="social-section">
         <div className="container text-center">
-
           <h2>Follow Us</h2>
+          <p>Stay connected with FoodHub.</p>
 
           <div className="social-icons">
-
-            <a href="/">
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
               <FaFacebook />
             </a>
 
-            <a href="/">
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
               <FaInstagram />
             </a>
 
-            <a href="/">
+            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
               <FaLinkedin />
             </a>
-
           </div>
-
         </div>
       </section>
 
-      {/* Map */}
-
       <section className="map-section">
         <iframe
-          title="Google Map"
+          title="FoodHub Location - Anand"
           src="https://maps.google.com/maps?q=Anand,Gujarat&t=&z=13&ie=UTF8&iwloc=&output=embed"
           loading="lazy"
-        ></iframe>
+          referrerPolicy="no-referrer-when-downgrade"
+        />
       </section>
 
       <Footer />

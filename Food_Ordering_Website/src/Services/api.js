@@ -1,89 +1,84 @@
+
 import axios from "axios";
 
-const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/",
+// Django Backend API
+const API = axios.create({
+  baseURL: "http://127.0.0.1:8000/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
-export default api;
+// ==============================
+// AUTHENTICATION
+// ==============================
 
-/* Categories */
+export const registerUser = (data) => {
+  return API.post("/register/", data);
+};
 
-export const getCategories = () =>
-  api.get("categories/");
+export const loginUser = (data) => {
+  return API.post("/login/", data);
+};
 
-export const createCategory = (data) =>
-  api.post("categories/", data);
+// ==============================
+// CATEGORY MANAGEMENT
+// ==============================
 
-export const updateCategory = (
-  id,
-  data
-) =>
-  api.put(
-    `categories/${id}/`,
-    data
-  );
+export const getCategories = () => {
+  return API.get("/categories/");
+};
 
-export const deleteCategory = (id) =>
-  api.delete(
-    `categories/${id}/`
-  );
+export const createCategory = (data) => {
+  return API.post("/categories/", data);
+};
 
-/* Foods */
+export const updateCategory = (id, data) => {
+  return API.put(`/categories/${id}/`, data);
+};
 
-export const getFoods = () =>
-  api.get("foods/");
+export const deleteCategory = (id) => {
+  return API.delete(`/categories/${id}/`);
+};
 
-export const createFood = (data) =>
-  api.post("foods/", data);
+// ==============================
+// FOOD MANAGEMENT
+// ==============================
 
-export const updateFood = (
-  id,
-  data
-) =>
-  api.put(
-    `foods/${id}/`,
-    data
-  );
+export const getFoods = () => {
+  return API.get("/foods/");
+};
 
-export const deleteFood = (id) =>
-  api.delete(
-    `foods/${id}/`
-  );
+export const createFood = (data) => {
+  return API.post("/foods/", data);
+};
 
-/* Orders */
+export const updateFood = (id, data) => {
+  return API.put(`/foods/${id}/`, data);
+};
 
-export const getOrders = () =>
-  api.get("orders/");
+export const deleteFood = (id) => {
+  return API.delete(`/foods/${id}/`);
+};
 
-export const createOrder = (data) =>
-  api.post("orders/", data);
+// ==============================
+// ORDER MANAGEMENT
+// ==============================
 
-export const updateOrder = (
-  id,
-  data
-) =>
-  api.put(
-    `orders/${id}/`,
-    data
-  );
+export const getOrders = () => {
+  return API.get("/orders/");
+};
 
-export const deleteOrder = (id) =>
-  api.delete(
-    `orders/${id}/`
-  );
+export const createOrder = (data) => {
+  return API.post("/orders/", data);
+};
 
-/* Users */
+export const updateOrder = (id, data) => {
+  return API.put(`/orders/${id}/`, data);
+};
 
-export const registerUser = (
-  data
-) =>
-  api.post(
-    "users/register/",
-    data
-  );
+export const deleteOrder = (id) => {
+  return API.delete(`/orders/${id}/`);
+};
 
-export const loginUser = (data) =>
-  api.post(
-    "users/login/",
-    data
-  );
+export default API;

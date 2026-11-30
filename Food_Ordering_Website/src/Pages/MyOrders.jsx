@@ -1,4 +1,16 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  FaBoxOpen,
+  FaSearch,
+  FaShoppingBag,
+  FaRedo,
+  FaArrowRight,
+  FaCalendarAlt,
+  FaMapMarkerAlt,
+  FaPhone,
+} from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
@@ -9,15 +21,31 @@ import "../Styles/MyOrders.css";
 
 function MyOrders() {
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("All");
 
   const loadOrders = async () => {
     try {
-      const response =
-        await getOrders();
+      setLoading(true);
+      setError("");
 
-      setOrders(response.data);
-    } catch (error) {
-      console.error(error);
+      const response = await getOrders();
+
+      const data = Array.isArray(response.data)
+        ? response.data
+        : response.data.results || [];
+
+      setOrders(data);
+    } catch (err) {
+      console.error("Orders loading error:", err);
+      setOrders([]);
+      setError(
+        "Unable to connect to the server. Your orders will appear here once the backend is connected."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -25,172 +53,325 @@ function MyOrders() {
     loadOrders();
   }, []);
 
-  const getStatusClass = (
-    status
-  ) => {
-    switch (status) {
-      case "Delivered":
-        return "bg-success";
+  const getStatusClass = (status) => {
+    switch ((status || "").toLowerCase()) {
+      case "delivered":
+        return "status-delivered";
 
-      case "Cancelled":
-        return "bg-danger";
+      case "cancelled":
+        return "status-cancelled";
 
-      case "Preparing":
-        return "bg-info";
+      case "preparing":
+        return "status-preparing";
 
-      case "Out For Delivery":
-        return "bg-primary";
+      case "out for delivery":
+        return "status-out";
 
       default:
-        return "bg-warning text-dark";
+        return "status-pending";
     }
   };
+
+  const filteredOrders = useMemo(() => {
+    return orders.filter((order) => {
+      const matchesSearch =
+        String(order.id).includes(search.trim()) ||
+        (order.customer_name || "")
+          .toLowerCase()
+          .includes(search.toLowerCase().trim());
+
+      const matchesStatus =
+        selectedStatus === "All" ||
+        (order.status || "Pending").toLowerCase() ===
+          selectedStatus.toLowerCase();
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [orders, search, selectedStatus]);
+
+  const totalAmount = orders.reduce(
+    (total, order) =>
+      total + Number(order.total_amount || 0),
+    0
+  );
 
   return (
     <>
       <Navbar />
 
-      <div className="orders-page">
-
+      <section className="orders-page">
         <div className="container">
 
-          <h1 className="orders-title">
-            📦 My Orders
-          </h1>
+          <div className="orders-page-header">
+            <span className="badge bg-warning text-dark mb-3">
+              <FaShoppingBag className="me-2" />
+              ORDER HISTORY
+            </span>
 
-          <p className="orders-count">
-            Total Orders :
-            {" "}
-            {orders.length}
-          </p>
+            <h1 className="orders-title">
+              My Orders
+            </h1>
 
-          {orders.length === 0 ? (
+            <p>
+              Track your orders and view your previous purchases.
+            </p>
+          </div>
+
+          <div className="row g-3 mb-4">
+
+            <div className="col-md-4">
+              <div className="order-stat-card">
+                <div className="order-stat-icon">
+                  <FaBoxOpen />
+                </div>
+
+                <div>
+                  <span>Total Orders</span>
+                  <h3>{orders.length}</h3>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-md-4">
+              <div className="order-stat-card">
+                <div className="order-stat-icon">
+                  <FaShoppingBag />
+                </div>
+
+                <div>
+                  <span>Total Spending</span>
+                  <h3>₹{totalAmount}</h3>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-md-4">
+              <div className="order-stat-card">
+                <div className="order-stat-icon">
+                  <FaRedo />
+                </div>
+
+                <div>
+                  <span>Delivered Orders</span>
+                  <h3>
+                    {
+                      orders.filter(
+                        (order) =>
+                          (order.status || "").toLowerCase() ===
+                          "delivered"
+                      ).length
+                    }
+                  </h3>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="orders-toolbar">
+
+            <div className="orders-search">
+              <FaSearch />
+
+              <input
+                type="text"
+                placeholder="Search by order ID or customer name..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <select
+              className="orders-filter"
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+            >
+              <option value="All">All Orders</option>
+              <option value="Pending">Pending</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Out For Delivery">Out For Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+
+            <button
+              type="button"
+              className="orders-refresh-btn"
+              onClick={loadOrders}
+              disabled={loading}
+            >
+              <FaRedo className={loading ? "fa-spin" : ""} />
+              Refresh
+            </button>
+
+          </div>
+
+          {loading ? (
+            <div className="orders-loading">
+              <div className="spinner-border text-warning" />
+              <p>Loading your orders...</p>
+            </div>
+          ) : error ? (
+            <div className="orders-error">
+              <FaBoxOpen />
+              <h4>Orders Are Not Available</h4>
+              <p>{error}</p>
+              <button
+                type="button"
+                className="orders-retry-btn"
+                onClick={loadOrders}
+              >
+                <FaRedo className="me-2" />
+                Try Again
+              </button>
+            </div>
+          ) : filteredOrders.length === 0 ? (
             <div className="empty-order">
-              No Orders Found
+              <div className="empty-order-icon">
+                <FaBoxOpen />
+              </div>
+
+              <h3>
+                {orders.length === 0
+                  ? "No Orders Found"
+                  : "No Matching Orders"}
+              </h3>
+
+              <p>
+                {orders.length === 0
+                  ? "You haven't placed any orders yet. Explore our menu and order your favourite food."
+                  : "Try changing your search or status filter."}
+              </p>
+
+              {orders.length === 0 ? (
+                <Link to="/menu" className="orders-browse-btn">
+                  Explore Menu
+                  <FaArrowRight className="ms-2" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="orders-browse-btn"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedStatus("All");
+                  }}
+                >
+                  Clear Filters
+                </button>
+              )}
             </div>
           ) : (
-            orders.map((order) => (
-              <div
-                className="order-card"
-                key={order.id}
-              >
-                <div className="order-header">
+            <div className="orders-list">
 
-                  <h4>
-                    Order #
-                    {order.id}
-                  </h4>
+              {filteredOrders.map((order) => (
+                <div className="order-card" key={order.id}>
 
-                  <span
-                    className={`badge ${getStatusClass(
-                      order.status
-                    )}`}
-                  >
-                    {order.status}
-                  </span>
+                  <div className="order-header">
 
-                </div>
+                    <div>
+                      <span className="order-id-label">
+                        ORDER ID
+                      </span>
 
-                <div className="row">
+                      <h4>#{order.id}</h4>
+                    </div>
 
-                  <div className="col-md-6">
-
-                    <p>
-                      <strong>
-                        Date:
-                      </strong>{" "}
-                      {
-                        order.order_date
-                      }
-                    </p>
-
-                    <p>
-                      <strong>
-                        Name:
-                      </strong>{" "}
-                      {
-                        order.customer_name
-                      }
-                    </p>
-
-                    <p>
-                      <strong>
-                        Phone:
-                      </strong>{" "}
-                      {
-                        order.phone
-                      }
-                    </p>
-
-                    <p>
-                      <strong>
-                        Address:
-                      </strong>{" "}
-                      {
-                        order.address
-                      }
-                    </p>
+                    <span
+                      className={`order-status ${getStatusClass(
+                        order.status
+                      )}`}
+                    >
+                      {order.status || "Pending"}
+                    </span>
 
                   </div>
 
-                  <div className="col-md-6">
+                  <div className="order-details-grid">
 
-                    <h5 className="total-amount">
-                      ₹
-                      {
-                        order.total_amount
-                      }
-                    </h5>
+                    <div className="order-detail">
+                      <FaCalendarAlt />
+                      <div>
+                        <small>Order Date</small>
+                        <p>
+                          {order.order_date
+                            ? new Date(order.order_date).toLocaleDateString(
+                                "en-IN",
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                }
+                              )
+                            : "Not available"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="order-detail">
+                      <FaPhone />
+                      <div>
+                        <small>Phone Number</small>
+                        <p>{order.phone || "Not available"}</p>
+                      </div>
+                    </div>
+
+                    <div className="order-detail">
+                      <FaMapMarkerAlt />
+                      <div>
+                        <small>Delivery Address</small>
+                        <p>{order.address || "Not available"}</p>
+                      </div>
+                    </div>
 
                   </div>
 
+                  <hr />
+
+                  <h5 className="ordered-items-title">
+                    Ordered Items
+                  </h5>
+
+                  <div className="ordered-items-list">
+                    {order.items?.length > 0 ? (
+                      order.items.map((item) => (
+                        <div
+                          className="ordered-item"
+                          key={item.id}
+                        >
+                          <span>
+                            {item.food_name || item.name || "Food Item"}
+                          </span>
+
+                          <span>
+                            Qty: {item.quantity}
+                          </span>
+
+                          {item.subtotal != null && (
+                            <strong>₹{item.subtotal}</strong>
+                          )}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-muted">
+                        No item details available.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="order-footer">
+                    <span>Total Amount</span>
+                    <h4>₹{order.total_amount}</h4>
+                  </div>
+
                 </div>
+              ))}
 
-                <hr />
-
-                <h5>
-                  Ordered Items
-                </h5>
-
-                <ul className="list-group">
-
-                  {order.items?.map(
-                    (
-                      item
-                    ) => (
-                      <li
-                        key={
-                          item.id
-                        }
-                        className="list-group-item d-flex justify-content-between"
-                      >
-                        <span>
-                          {
-                            item.food_name
-                          }
-                        </span>
-
-                        <span>
-                          Qty :
-                          {" "}
-                          {
-                            item.quantity
-                          }
-                        </span>
-
-                      </li>
-                    )
-                  )}
-
-                </ul>
-
-              </div>
-            ))
+            </div>
           )}
 
         </div>
-
-      </div>
+      </section>
 
       <Footer />
     </>

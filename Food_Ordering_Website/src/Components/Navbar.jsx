@@ -1,237 +1,213 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+
 import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
+import {
+  FaUtensils,
+  FaShoppingCart,
+  FaUserCircle,
+  FaBars,
+  FaTimes,
+  FaSignOutAlt,
+  FaClipboardList,
+  FaTachometerAlt,
+  FaEnvelope,
+} from "react-icons/fa";
 
 import "../Styles/Navbar.css";
 
 function Navbar() {
   const [cartCount, setCartCount] = useState(0);
-
-  const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem("user")) || null
-  );
+  const [user, setUser] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
+    const readUser = () => {
+      try {
+        setUser(JSON.parse(localStorage.getItem("user") || "null"));
+      } catch {
+        setUser(null);
+      }
+    };
+
     const updateCartCount = () => {
-      const cart =
-        JSON.parse(localStorage.getItem("cart")) || [];
+      try {
+        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
 
-      setCartCount(cart.length);
+        const count = Array.isArray(cart)
+          ? cart.reduce(
+              (total, item) =>
+                total + Math.max(0, Number(item.quantity) || 1),
+              0
+            )
+          : 0;
+
+        setCartCount(count);
+      } catch {
+        setCartCount(0);
+      }
     };
 
-    const updateUser = () => {
-      setUser(
-        JSON.parse(localStorage.getItem("user")) || null
-      );
-    };
-
+    readUser();
     updateCartCount();
-    updateUser();
 
-    window.addEventListener(
-      "cartUpdated",
-      updateCartCount
-    );
-
-    window.addEventListener(
-      "storage",
-      updateUser
-    );
+    window.addEventListener("storage", readUser);
+    window.addEventListener("cartUpdated", updateCartCount);
+    window.addEventListener("userUpdated", readUser);
 
     return () => {
-      window.removeEventListener(
-        "cartUpdated",
-        updateCartCount
-      );
-
-      window.removeEventListener(
-        "storage",
-        updateUser
-      );
+      window.removeEventListener("storage", readUser);
+      window.removeEventListener("cartUpdated", updateCartCount);
+      window.removeEventListener("userUpdated", readUser);
     };
   }, []);
 
-  const isActive = (path) =>
-    location.pathname === path;
+  useEffect(() => {
+    setMenuOpen(false);
+
+    try {
+      setUser(JSON.parse(localStorage.getItem("user") || "null"));
+    } catch {
+      setUser(null);
+    }
+  }, [location.pathname]);
+
+  const isActive = (path) => location.pathname === path;
+
+  const closeMenu = () => setMenuOpen(false);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
-
     setUser(null);
-
+    closeMenu();
     navigate("/login");
   };
 
-  return (
-    <nav
-      className="navbar navbar-expand-lg sticky-top shadow-sm"
-      style={{
-        background:
-          "linear-gradient(90deg,#111827,#1f2937)",
-      }}
-    >
-      <div className="container">
+  const navLinkClass = (path) =>
+    `foodhub-nav-link ${isActive(path) ? "active" : ""}`;
 
-        <Link
-          className="navbar-brand fw-bold fs-3"
-          to="/"
-          style={{ color: "#ffb703" }}
-        >
-          🍔 FoodHub
+  return (
+    <nav className="foodhub-navbar">
+      <div className="container foodhub-nav-container">
+        <Link to="/" className="foodhub-brand" onClick={closeMenu}>
+          <span className="foodhub-brand-icon">
+            <FaUtensils />
+          </span>
+          <span>
+            Food<span>Hub</span>
+          </span>
         </Link>
 
-        {/* Mobile Toggle Button */}
-
         <button
-          className="navbar-toggler custom-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
-          aria-controls="navbarNav"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
+          className="foodhub-mobile-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
         >
-          ☰
+          {menuOpen ? <FaTimes /> : <FaBars />}
         </button>
 
-        <div
-          className="collapse navbar-collapse"
-          id="navbarNav"
-        >
-          <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <div className={`foodhub-nav-content ${menuOpen ? "show" : ""}`}>
+          <div className="foodhub-nav-links">
+            <Link to="/" className={navLinkClass("/")} onClick={closeMenu}>
+              Home
+            </Link>
 
-            <li className="nav-item">
-              <Link
-                to="/"
-                className={`nav-link ${
-                  isActive("/")
-                    ? "text-warning fw-bold"
-                    : "text-light"
-                }`}
-              >
-                Home
-              </Link>
-            </li>
+            <Link to="/menu" className={navLinkClass("/menu")} onClick={closeMenu}>
+              Menu
+            </Link>
 
-            <li className="nav-item">
-              <Link
-                to="/menu"
-                className={`nav-link ${
-                  isActive("/menu")
-                    ? "text-warning fw-bold"
-                    : "text-light"
-                }`}
-              >
-                Menu
-              </Link>
-            </li>
+            <Link
+              to="/dashboard"
+              className={navLinkClass("/dashboard")}
+              onClick={closeMenu}
+            >
+              <FaTachometerAlt /> Dashboard
+            </Link>
 
-            <li className="nav-item">
-              <Link
-                to="/dashboard"
-                className={`nav-link ${
-                  isActive("/dashboard")
-                    ? "text-warning fw-bold"
-                    : "text-light"
-                }`}
-              >
-                Dashboard
-              </Link>
-            </li>
+            <Link
+              to="/my-orders"
+              className={navLinkClass("/my-orders")}
+              onClick={closeMenu}
+            >
+              <FaClipboardList /> My Orders
+            </Link>
 
-            <li className="nav-item">
-              <Link
-                to="/my-orders"
-                className={`nav-link ${
-                  isActive("/my-orders")
-                    ? "text-warning fw-bold"
-                    : "text-light"
-                }`}
-              >
-                My Orders
-              </Link>
-            </li>
-
-            <li className="nav-item">
-              <Link
-                to="/cart"
-                className="nav-link position-relative text-light"
-              >
-                🛒 Cart
-
-                {cartCount > 0 && (
-                  <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
-            </li>
+            <Link
+              to="/contact"
+              className={navLinkClass("/contact")}
+              onClick={closeMenu}
+            >
+              <FaEnvelope /> Contact
+            </Link>
 
             {user?.role === "admin" && (
-              <li className="nav-item">
+              <Link
+                to="/admin"
+                className={navLinkClass("/admin")}
+                onClick={closeMenu}
+              >
+                Admin
+              </Link>
+            )}
+
+            <Link
+              to="/cart"
+              className={`foodhub-cart-link ${isActive("/cart") ? "active" : ""}`}
+              onClick={closeMenu}
+            >
+              <FaShoppingCart />
+              <span>Cart</span>
+
+              {cartCount > 0 && (
+                <span className="foodhub-cart-count">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
+          </div>
+
+          <div className="foodhub-nav-actions">
+            {!user ? (
+              <>
                 <Link
-                  to="/admin"
-                  className={`nav-link ${
-                    isActive("/admin")
-                      ? "text-warning fw-bold"
-                      : "text-light"
-                  }`}
+                  to="/login"
+                  className="foodhub-login-btn"
+                  onClick={closeMenu}
                 >
-                  Admin
+                  Login
                 </Link>
-              </li>
-            )}
 
-            {!user && (
+                <Link
+                  to="/register"
+                  className="foodhub-register-btn"
+                  onClick={closeMenu}
+                >
+                  Get Started
+                </Link>
+              </>
+            ) : (
               <>
-                <li className="nav-item">
-                  <Link
-                    className="btn btn-outline-light rounded-pill px-3"
-                    to="/login"
-                  >
-                    Login
-                  </Link>
-                </li>
+                <div className="foodhub-user-info">
+                  <FaUserCircle />
+                  <span>{user.name || "User"}</span>
+                </div>
 
-                <li className="nav-item">
-                  <Link
-                    className="btn rounded-pill px-3 fw-semibold"
-                    style={{
-                      backgroundColor: "#ffb703",
-                      color: "#000",
-                    }}
-                    to="/register"
-                  >
-                    Register
-                  </Link>
-                </li>
+                <button
+                  type="button"
+                  className="foodhub-logout-btn"
+                  onClick={handleLogout}
+                >
+                  <FaSignOutAlt /> Logout
+                </button>
               </>
             )}
-
-            {user && (
-              <>
-                <li className="nav-item">
-                  <span className="text-light me-2">
-                    👤 {user.name}
-                  </span>
-                </li>
-
-                <li className="nav-item">
-                  <button
-                    className="btn btn-danger rounded-pill px-3"
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </li>
-              </>
-            )}
-
-          </ul>
+          </div>
         </div>
-
       </div>
     </nav>
   );

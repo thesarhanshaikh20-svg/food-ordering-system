@@ -1,0 +1,188 @@
+
+.foodhub-footer {
+  background: #171923;
+  color: #ffffff;
+  padding: 65px 0 0;
+  margin-top: 60px;
+}
+
+.footer-main {
+  padding-bottom: 45px;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 27px;
+  font-weight: 800;
+  text-decoration: none;
+  margin-bottom: 18px;
+}
+
+.footer-brand:hover {
+  color: #ffffff;
+}
+
+.footer-brand > span:last-child {
+  color: #ff6b35;
+}
+
+.footer-brand-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #ff6b35;
+  color: #ffffff;
+  font-size: 19px;
+}
+
+.footer-description {
+  max-width: 340px;
+  color: #b8bdc9;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 22px;
+}
+
+.footer-heading {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 23px;
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.footer-heading::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 38px;
+  height: 3px;
+  background: #ff6b35;
+  border-radius: 5px;
+}
+
+.footer-links,
+.footer-contact {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 14px;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #b8bdc9;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.footer-links a svg {
+  color: #ff6b35;
+  font-size: 10px;
+}
+
+.footer-links a:hover {
+  color: #ff8b61;
+  transform: translateX(4px);
+}
+
+.footer-contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #b8bdc9;
+  font-size: 13px;
+  margin-bottom: 19px;
+  overflow-wrap: anywhere;
+}
+
+.footer-contact li svg {
+  color: #ff6b35;
+  font-size: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.footer-contact-note {
+  color: #b8bdc9;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.footer-socials a {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #454958;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 14px;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.footer-socials a:hover {
+  background: #ff6b35;
+  border-color: #ff6b35;
+  transform: translateY(-4px);
+}
+
+.footer-bottom {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  border-top: 1px solid #343846;
+  padding: 17px 0;
+}
+
+.footer-bottom p {
+  color: #aeb3c0;
+  font-size: 12px;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .foodhub-footer {
+    padding-top: 45px;
+    margin-top: 40px;
+  }
+
+  .footer-main {
+    padding-bottom: 30px;
+  }
+
+  .footer-heading {
+    margin-bottom: 17px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+}

@@ -1,14 +1,20 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+
+import { useMemo, useState } from "react";
 import Swal from "sweetalert2";
+import {
+  FaSearch,
+  FaUtensils,
+} from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
+import Foodcard from "../Components/Foodcard";
 
 import "../Styles/FoodMenu.css";
 
 function FoodMenu() {
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   const foods = [
     {
@@ -17,8 +23,7 @@ function FoodMenu() {
       category: "Pizza",
       price: 299,
       rating: 4.8,
-      image:
-        "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/5017806/pexels-photo-5017806.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 2,
@@ -26,8 +31,7 @@ function FoodMenu() {
       category: "Pizza",
       price: 399,
       rating: 4.9,
-      image:
-        "https://images.unsplash.com/photo-1594007654729-407eedc4be65?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/13350094/pexels-photo-13350094.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 3,
@@ -35,8 +39,7 @@ function FoodMenu() {
       category: "Burger",
       price: 199,
       rating: 4.7,
-      image:
-        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/5639696/pexels-photo-5639696.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 4,
@@ -44,8 +47,7 @@ function FoodMenu() {
       category: "Burger",
       price: 249,
       rating: 4.8,
-      image:
-        "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/4109268/pexels-photo-4109268.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 5,
@@ -53,8 +55,7 @@ function FoodMenu() {
       category: "Pasta",
       price: 249,
       rating: 4.6,
-      image:
-        "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/2092906/pexels-photo-2092906.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 6,
@@ -62,8 +63,7 @@ function FoodMenu() {
       category: "Drinks",
       price: 149,
       rating: 4.7,
-      image:
-        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/4913342/pexels-photo-4913342.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 7,
@@ -71,8 +71,7 @@ function FoodMenu() {
       category: "Snacks",
       price: 129,
       rating: 4.5,
-      image:
-        "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/4109268/pexels-photo-4109268.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 8,
@@ -80,8 +79,7 @@ function FoodMenu() {
       category: "Starter",
       price: 299,
       rating: 4.9,
-      image:
-        "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/30749026/pexels-photo-30749026.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 9,
@@ -89,8 +87,7 @@ function FoodMenu() {
       category: "Dessert",
       price: 199,
       rating: 4.8,
-      image:
-        "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/30822780/pexels-photo-30822780.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
     {
       id: 10,
@@ -98,52 +95,69 @@ function FoodMenu() {
       category: "Drinks",
       price: 169,
       rating: 4.7,
-      image:
-        "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80",
+      image: "https://images.pexels.com/photos/7937485/pexels-photo-7937485.jpeg?auto=compress&cs=tinysrgb&w=600",
     },
   ];
 
+  const categories = [
+    "All",
+    ...new Set(foods.map((food) => food.category)),
+  ];
+
+  const filteredFoods = useMemo(() => {
+    return foods.filter((food) => {
+      const matchesSearch = food.name
+        .toLowerCase()
+        .includes(search.toLowerCase().trim());
+
+      const matchesCategory =
+        selectedCategory === "All" ||
+        food.category === selectedCategory;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [search, selectedCategory]);
+
   const addToCart = (food) => {
-    const cart =
-      JSON.parse(localStorage.getItem("cart")) || [];
+    try {
+      const savedCart = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+      );
 
-    const existingItem = cart.find(
-      (item) => item.id === food.id
-    );
+      const cart = Array.isArray(savedCart) ? savedCart : [];
 
-    if (existingItem) {
-      existingItem.quantity =
-        (existingItem.quantity || 1) + 1;
-    } else {
-      cart.push({
-        ...food,
-        quantity: 1,
+      const existingItem = cart.find(
+        (item) => item.id === food.id
+      );
+
+      if (existingItem) {
+        existingItem.quantity =
+          (Number(existingItem.quantity) || 1) + 1;
+      } else {
+        cart.push({ ...food, quantity: 1 });
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+
+      window.dispatchEvent(new Event("cartUpdated"));
+
+      Swal.fire({
+        icon: "success",
+        title: "Added to Cart!",
+        text: `${food.name} added successfully.`,
+        timer: 1300,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      console.error("Cart error:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Unable to Add Item",
+        text: "Please try again.",
       });
     }
-
-    localStorage.setItem(
-      "cart",
-      JSON.stringify(cart)
-    );
-
-    window.dispatchEvent(
-      new Event("cartUpdated")
-    );
-
-    Swal.fire({
-      icon: "success",
-      title: "Added To Cart",
-      text: `${food.name} added successfully`,
-      timer: 1200,
-      showConfirmButton: false,
-    });
   };
-
-  const filteredFoods = foods.filter((food) =>
-    food.name
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
 
   return (
     <>
@@ -151,85 +165,105 @@ function FoodMenu() {
 
       <section className="food-menu">
         <div className="container">
+          <div className="menu-header text-center">
+            <span className="badge bg-warning text-dark mb-3">
+              <FaUtensils className="me-2" />
+              OUR MENU
+            </span>
 
-          <div className="menu-header">
-            <h1>Food Menu</h1>
+            <h1>Explore Our Delicious Food</h1>
+
             <p>
-              Choose Your Favorite Food
+              Fresh ingredients, amazing taste and
+              delicious meals made just for you.
             </p>
           </div>
 
           <div className="search-container">
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Search Food..."
-              value={search}
-              onChange={(e) =>
-                setSearch(e.target.value)
-              }
-            />
+            <div className="position-relative">
+              <FaSearch
+                className="position-absolute"
+                style={{
+                  left: "18px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "#888",
+                }}
+              />
+
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search your favourite food..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className="row">
-
-            {filteredFoods.map((food) => (
-              <div
-                className="col-lg-3 col-md-6 mb-4"
-                key={food.id}
+          <div className="d-flex flex-wrap justify-content-center gap-2 mb-5">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`btn ${
+                  selectedCategory === category
+                    ? "btn-dark"
+                    : "btn-outline-dark"
+                } rounded-pill px-4`}
               >
-                <div className="food-card">
-
-                  <img
-                    src={food.image}
-                    alt={food.name}
-                    className="food-img"
-                  />
-
-                  <div className="food-content">
-
-                    <span className="food-category">
-                      {food.category}
-                    </span>
-
-                    <h4>{food.name}</h4>
-
-                    <small>
-                      ⭐ {food.rating}
-                    </small>
-
-                    <h5 className="food-price">
-                      ₹{food.price}
-                    </h5>
-
-                    <div className="food-buttons">
-
-                      <Link
-                        to="/food-details"
-                        className="details-btn"
-                      >
-                        Details
-                      </Link>
-
-                      <button
-                        className="cart-btn"
-                        onClick={() =>
-                          addToCart(food)
-                        }
-                      >
-                        Add Cart
-                      </button>
-
-                    </div>
-
-                  </div>
-
-                </div>
-              </div>
+                {category}
+              </button>
             ))}
-
           </div>
 
+          <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h4 className="mb-0">
+              {selectedCategory === "All"
+                ? "Popular Food Items"
+                : selectedCategory}
+            </h4>
+
+            <span className="text-muted">
+              {filteredFoods.length} items found
+            </span>
+          </div>
+
+          <div className="row align-items-start">
+            {filteredFoods.length === 0 ? (
+              <div className="col-12 text-center py-5">
+                <h3>😕 No Food Found</h3>
+
+                <p className="text-muted">
+                  Try another food name or category.
+                </p>
+
+                <button
+                  type="button"
+                  className="btn btn-warning"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedCategory("All");
+                  }}
+                >
+                  Clear Filters
+                </button>
+              </div>
+            ) : (
+              filteredFoods.map((food) => (
+                <div
+                  className="col-lg-3 col-md-6 mb-4 align-self-start"
+                  key={food.id}
+                >
+                  <Foodcard
+                    food={food}
+                    onAddToCart={addToCart}
+                  />
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </section>
 

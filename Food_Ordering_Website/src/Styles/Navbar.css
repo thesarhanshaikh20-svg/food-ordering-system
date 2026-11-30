@@ -1,176 +1,307 @@
-/* =========================
-   MODERN NAVBAR
-========================= */
 
-.navbar {
-  padding: 14px 0;
-  transition: all 0.3s ease;
+.foodhub-navbar {
+  position: sticky;
+  top: 0;
   z-index: 1000;
-}
-
-.navbar-brand {
-  letter-spacing: 1px;
-  transition: 0.3s;
-}
-
-.navbar-brand:hover {
-  transform: scale(1.05);
-}
-
-/* =========================
-   NAV LINKS
-========================= */
-
-.nav-link {
-  font-weight: 500;
-  position: relative;
-  transition: 0.3s;
-}
-
-.nav-link:hover {
-  color: #ffb703 !important;
-}
-
-.nav-link::after {
-  content: "";
-  position: absolute;
-  width: 0%;
-  height: 2px;
-  left: 0;
-  bottom: 4px;
-  background-color: #ffb703;
-  transition: 0.3s;
-}
-
-.nav-link:hover::after {
   width: 100%;
+  background: #171923;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 }
 
-/* =========================
-   BUTTONS
-========================= */
-
-.btn-outline-light {
-  transition: 0.3s;
+.foodhub-nav-container {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.btn-outline-light:hover {
-  transform: translateY(-2px);
+/* Brand */
+
+.foodhub-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.7px;
+  flex-shrink: 0;
 }
 
-.btn-warning,
-.btn-register {
-  transition: 0.3s;
+.foodhub-brand:hover {
+  color: #fff;
 }
 
-.btn-warning:hover,
-.btn-register:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(255, 183, 3, 0.4);
+.foodhub-brand > span:last-child > span {
+  color: #ff6b35;
 }
 
-/* =========================
-   CART BADGE
-========================= */
-
-.badge {
-  font-size: 11px;
-  padding: 5px 7px;
-}
-
-/* =========================
-   USER AVATAR
-========================= */
-
-.user-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #ffb703;
+.foodhub-brand-icon {
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-  transition: 0.3s;
+  border-radius: 12px;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 20px;
+}
+
+/* Navigation Content */
+
+.foodhub-nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 25px;
+  flex: 1;
+  margin-left: 35px;
+}
+
+.foodhub-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.foodhub-nav-link,
+.foodhub-cart-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #d1d5db;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.25s ease;
+  white-space: nowrap;
+}
+
+.foodhub-nav-link:hover,
+.foodhub-cart-link:hover {
+  color: #ff8b61;
+  background: rgba(255, 107, 53, 0.09);
+}
+
+.foodhub-nav-link.active,
+.foodhub-cart-link.active {
+  color: #ff8b61;
+  background: rgba(255, 107, 53, 0.12);
+}
+
+.foodhub-cart-link {
+  color: #fff;
+}
+
+.foodhub-cart-count {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #ff6b35;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Action Buttons */
+
+.foodhub-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+.foodhub-login-btn,
+.foodhub-register-btn,
+.foodhub-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 19px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.25s ease;
+  white-space: nowrap;
+}
+
+.foodhub-login-btn {
+  color: #fff;
+  border: 1px solid #626879;
+  background: transparent;
+}
+
+.foodhub-login-btn:hover {
+  color: #ff8b61;
+  border-color: #ff6b35;
+}
+
+.foodhub-register-btn {
+  color: #fff;
+  background: #ff6b35;
+  border: 1px solid #ff6b35;
+}
+
+.foodhub-register-btn:hover {
+  color: #fff;
+  background: #e95624;
+  border-color: #e95624;
+  transform: translateY(-2px);
+}
+
+.foodhub-user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 150px;
+}
+
+.foodhub-user-info svg {
+  color: #ff8b61;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.foodhub-user-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foodhub-logout-btn {
+  color: #fff;
+  background: #dc3545;
+  border: 1px solid #dc3545;
   cursor: pointer;
 }
 
-.user-avatar:hover {
-  transform: scale(1.1);
+.foodhub-logout-btn:hover {
+  background: #bd2635;
+  border-color: #bd2635;
 }
 
-/* =========================
-   CUSTOM HAMBURGER
-========================= */
+/* Mobile Toggle */
 
-.custom-toggler {
-  border: 2px solid #ffb703 !important;
-  color: #ffb703 !important;
-  border-radius: 12px;
-  background: transparent !important;
-  padding: 6px 14px;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  transition: 0.3s ease;
+.foodhub-mobile-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #454958;
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
 }
 
-.custom-toggler:hover {
-  background: rgba(255, 183, 3, 0.1) !important;
-}
-
-.custom-toggler:focus {
-  box-shadow: none !important;
-}
-
-.custom-toggler span {
-  color: #ffb703;
-}
-
-/* =========================
-   MOBILE NAVBAR
-========================= */
+/* Responsive Navbar */
 
 @media (max-width: 991px) {
-
-  .navbar-collapse {
-    margin-top: 15px;
-    padding: 15px;
-    border-radius: 16px;
-    background: rgba(17, 24, 39, 0.95);
+  .foodhub-nav-container {
+    min-height: 70px;
+    flex-wrap: wrap;
   }
 
-  .navbar-nav {
-    padding-top: 10px;
-    text-align: center;
+  .foodhub-mobile-toggle {
+    display: flex;
   }
 
-  .navbar-nav .btn {
-    width: 100%;
-    margin-top: 10px;
-  }
-
-  .nav-link {
-    padding: 10px 0;
-  }
-
-  .nav-link::after {
+  .foodhub-nav-content {
     display: none;
+    width: 100%;
+    flex: 0 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+    margin: 0;
+    padding: 18px 0 22px;
+    border-top: 1px solid #343846;
+  }
+
+  .foodhub-nav-content.show {
+    display: flex;
+    animation: foodhubMenuOpen 0.25s ease;
+  }
+
+  .foodhub-nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .foodhub-nav-link,
+  .foodhub-cart-link {
+    width: 100%;
+    padding: 12px 14px;
+  }
+
+  .foodhub-cart-count {
+    position: static;
+    margin-left: 3px;
+  }
+
+  .foodhub-nav-actions {
+    flex-wrap: wrap;
+    padding: 8px 12px 0;
+    border-top: 1px solid #343846;
+  }
+
+  .foodhub-user-info {
+    max-width: 100%;
   }
 }
 
-/* =========================
-   SMALL MOBILE
-========================= */
-
-@media (max-width: 576px) {
-
-  .navbar-brand {
-    font-size: 1.6rem !important;
+@keyframes foodhubMenuOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
   }
 
-  .custom-toggler {
-    font-size: 20px;
-    padding: 5px 12px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .foodhub-brand {
+    font-size: 23px;
+  }
+
+  .foodhub-brand-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
+  .foodhub-nav-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .foodhub-login-btn,
+  .foodhub-register-btn,
+  .foodhub-logout-btn {
+    width: 100%;
   }
 }
