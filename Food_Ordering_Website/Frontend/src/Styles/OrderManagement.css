@@ -1,0 +1,286 @@
+
+/* Main Content */
+
+.order-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+  background: #f4f6f9;
+  min-height: 100vh;
+}
+
+/* Page Title */
+
+.page-title {
+  color: #ff6b35;
+  font-weight: 800;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+/* Statistics Cards */
+
+.order-stats-card {
+  height: 100%;
+  min-height: 145px;
+  background: linear-gradient(135deg, #ffffff, #fff7f2);
+  color: #222;
+  border: 1px solid #f0e6df;
+  border-radius: 18px;
+  padding: 25px 20px;
+  margin-bottom: 10px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.order-stats-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+}
+
+.order-stats-card h2 {
+  color: #ff6b35;
+  font-size: 2.3rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.order-stats-card p {
+  color: #6c757d;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Search Card */
+
+.search-box-card {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  border: 1px solid #eeeeee;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.search-box-card input {
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid #dedede;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+}
+
+.search-box-card input:focus {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12);
+}
+
+/* Empty and Loading States */
+
+.empty-orders {
+  background: white;
+  color: #555;
+  padding: 45px 20px;
+  border-radius: 18px;
+  text-align: center;
+  border: 1px solid #eeeeee;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.empty-orders h3,
+.empty-orders h5 {
+  color: #333;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.empty-orders p {
+  color: #777;
+  margin-bottom: 18px;
+}
+
+/* Order Card */
+
+.order-card {
+  background: white;
+  border: 1px solid #eeeeee;
+  border-radius: 18px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.order-header h4 {
+  margin: 0;
+  color: #222;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+/* Order Information */
+
+.order-card h6 {
+  color: #ff6b35;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.order-card p {
+  color: #555;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin-bottom: 9px;
+}
+
+.order-card strong {
+  color: #333;
+}
+
+/* Ordered Items */
+
+.order-card .list-group {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.order-card .list-group-item {
+  padding: 13px 15px;
+  border: 1px solid #eeeeee;
+  color: #444;
+  font-size: 0.93rem;
+  background: #fff;
+}
+
+/* Status Badge */
+
+.order-card .badge {
+  padding: 9px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 30px;
+}
+
+/* Dropdown */
+
+.order-card .form-select {
+  min-height: 45px;
+  border-radius: 10px;
+  border: 1px solid #dedede;
+  cursor: pointer;
+}
+
+.order-card .form-select:focus {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12);
+}
+
+/* Buttons */
+
+.order-content .btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.order-content .btn-warning {
+  background: #ffb703;
+  border-color: #ffb703;
+}
+
+.order-content .btn-danger {
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
+.order-content .btn-dark {
+  background: #252525;
+}
+
+/* Horizontal Divider */
+
+.order-card hr {
+  border-color: #eeeeee;
+  margin: 22px 0;
+}
+
+/* Responsive */
+
+@media (max-width: 992px) {
+  .order-content {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 768px) {
+  .order-content {
+    padding: 18px;
+  }
+
+  .page-title {
+    font-size: 1.65rem;
+  }
+
+  .order-card {
+    padding: 18px;
+  }
+
+  .order-stats-card {
+    min-height: 120px;
+    padding: 20px 12px;
+  }
+
+  .order-stats-card h2 {
+    font-size: 1.9rem;
+  }
+
+  .order-header {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .order-content {
+    padding: 14px;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .order-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .order-stats-card h2 {
+    font-size: 1.6rem;
+  }
+
+  .search-box-card {
+    padding: 14px;
+  }
+
+  .order-card .btn {
+    width: 100%;
+  }
+}
