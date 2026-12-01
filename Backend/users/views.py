@@ -1,3 +1,4 @@
+
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 
@@ -15,6 +16,18 @@ from .serializers import (
 )
 
 
+def get_user_data(user):
+    is_admin = user.is_staff or user.is_superuser
+
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "is_admin": is_admin,
+        "role": "admin" if is_admin else "customer"
+    }
+
+
 class RegisterAPIView(APIView):
     permission_classes = [AllowAny]
 
@@ -29,11 +42,7 @@ class RegisterAPIView(APIView):
                 "success": True,
                 "message": "Registration successful!",
                 "token": token.key,
-                "user": {
-                    "id": user.id,
-                    "username": user.username,
-                    "email": user.email
-                }
+                "user": get_user_data(user)
             }, status=status.HTTP_201_CREATED)
 
         return Response(
@@ -49,8 +58,8 @@ class LoginAPIView(APIView):
         serializer = LoginSerializer(data=request.data)
 
         if serializer.is_valid():
-            email = serializer.validated_data['email']
-            password = serializer.validated_data['password']
+            email = serializer.validated_data["email"]
+            password = serializer.validated_data["password"]
 
             try:
                 user = User.objects.get(email__iexact=email)
@@ -75,11 +84,7 @@ class LoginAPIView(APIView):
                     "success": True,
                     "message": "Login successful!",
                     "token": token.key,
-                    "user": {
-                        "id": user.id,
-                        "username": user.username,
-                        "email": user.email
-                    }
+                    "user": get_user_data(authenticated_user)
                 })
 
             return Response({

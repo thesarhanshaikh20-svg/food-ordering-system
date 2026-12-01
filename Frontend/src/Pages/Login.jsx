@@ -13,7 +13,6 @@ import {
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
-
 import { loginUser } from "../Services/api";
 
 import "../Styles/Login.css";
@@ -39,46 +38,36 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    const email = formData.email.trim();
+    const email = formData.email.trim().toLowerCase();
     const password = formData.password;
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
     if (!email || !password.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Missing Information",
-        text: "Please enter your email and password.",
-        confirmButtonColor: "#ff6b35",
-      });
-      return;
-    }
-
-    if (!emailRegex.test(email)) {
-      Swal.fire({
-        icon: "warning",
-        title: "Invalid Email",
-        text: "Please enter a valid email address.",
-        confirmButtonColor: "#ff6b35",
-      });
+      Swal.fire("Missing Information", "Please enter your email and password.", "warning");
       return;
     }
 
     try {
       setLoading(true);
 
-      const response = await loginUser({
-        email,
-        password,
-      });
+      const response = await loginUser({ email, password });
 
-      const user = response.data;
+      if (!response.success || !response.token || !response.user) {
+        throw new Error("Invalid login response from server.");
+      }
+
+      const user = {
+        ...response.user,
+        name: response.user.username,
+        role: response.user.role,
+        token: response.token,
+      };
 
       localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("token", response.token);
 
       await Swal.fire({
         icon: "success",
-        title: `Welcome ${user.name || "Back"}!`,
+        title: `Welcome ${user.name}!`,
         text: "Login successful.",
         timer: 1500,
         showConfirmButton: false,
@@ -89,29 +78,27 @@ function Login() {
       } else {
         navigate("/dashboard");
       }
-    } catch (error) {
-      console.error("Login error:", error);
 
-      if (
-        error.code === "ERR_NETWORK" ||
-        error.message === "Network Error"
-      ) {
-        Swal.fire({
-          icon: "error",
-          title: "Server Not Connected",
-          text: "Login will work once the Django backend is connected.",
-          confirmButtonColor: "#ff6b35",
-        });
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Login Failed",
-          text:
-            error.response?.data?.detail ||
-            "Invalid email or password. Please try again.",
-          confirmButtonColor: "#ff6b35",
-        });
+    } catch (error) {
+      console.error("Login error:", error.response?.data || error);
+
+      let message = "Invalid email or password. Please try again.";
+
+      if (error.response?.data?.message) {
+        message = error.response.data.message;
+      } else if (error.response?.data?.detail) {
+        message = error.response.data.detail;
+      } else if (error.code === "ERR_NETWORK") {
+        message = "Django backend is not connected.";
       }
+
+      Swal.fire({
+        icon: "error",
+        title: "Login Failed",
+        text: message,
+        confirmButtonColor: "#ff6b35",
+      });
+
     } finally {
       setLoading(false);
     }
@@ -123,11 +110,8 @@ function Login() {
 
       <section className="login-page">
         <div className="container">
-
           <div className="row justify-content-center align-items-center">
-
             <div className="col-md-8 col-lg-5">
-
               <div className="login-card">
 
                 <div className="login-icon">
@@ -147,16 +131,13 @@ function Login() {
                 </p>
 
                 <form onSubmit={handleLogin}>
-
                   <div className="login-form-group">
-
                     <label htmlFor="login-email">
                       Email Address
                     </label>
 
                     <div className="login-input-wrapper">
                       <FaEnvelope />
-
                       <input
                         id="login-email"
                         type="email"
@@ -167,18 +148,15 @@ function Login() {
                         autoComplete="email"
                       />
                     </div>
-
                   </div>
 
                   <div className="login-form-group">
-
                     <label htmlFor="login-password">
                       Password
                     </label>
 
                     <div className="login-input-wrapper">
                       <FaLock />
-
                       <input
                         id="login-password"
                         type={showPassword ? "text" : "password"}
@@ -193,14 +171,11 @@ function Login() {
                         type="button"
                         className="password-toggle"
                         onClick={() => setShowPassword(!showPassword)}
-                        aria-label={
-                          showPassword ? "Hide password" : "Show password"
-                        }
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? <FaEyeSlash /> : <FaEye />}
                       </button>
                     </div>
-
                   </div>
 
                   <button
@@ -220,7 +195,6 @@ function Login() {
                       </>
                     )}
                   </button>
-
                 </form>
 
                 <div className="login-divider">
@@ -228,19 +202,15 @@ function Login() {
                 </div>
 
                 <p className="register-link">
-                  Don't have an account?
-                  {" "}
+                  Don't have an account?{" "}
                   <Link to="/register">
                     Create Account
                   </Link>
                 </p>
 
               </div>
-
             </div>
-
           </div>
-
         </div>
       </section>
 

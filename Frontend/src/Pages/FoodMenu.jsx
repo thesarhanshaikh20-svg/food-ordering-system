@@ -1,191 +1,89 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
-import {
-  FaSearch,
-  FaUtensils,
-} from "react-icons/fa";
+import { FaSearch, FaUtensils } from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 import Foodcard from "../Components/Foodcard";
-
+import API from "../Services/api";
 import "../Styles/FoodMenu.css";
-
-// Default food items
-const defaultFoods = [
-  {
-    id: 1,
-    name: "Cheese Pizza",
-    category: "Pizza",
-    price: 299,
-    rating: 4.8,
-    image: "https://images.pexels.com/photos/5017806/pexels-photo-5017806.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 2,
-    name: "Farmhouse Pizza",
-    category: "Pizza",
-    price: 399,
-    rating: 4.9,
-    image: "https://images.pexels.com/photos/13350094/pexels-photo-13350094.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 3,
-    name: "Veg Burger",
-    category: "Burger",
-    price: 199,
-    rating: 4.7,
-    image: "https://images.pexels.com/photos/5639696/pexels-photo-5639696.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 4,
-    name: "Cheese Burger",
-    category: "Burger",
-    price: 249,
-    rating: 4.8,
-    image: "https://images.pexels.com/photos/4109268/pexels-photo-4109268.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 5,
-    name: "White Sauce Pasta",
-    category: "Pasta",
-    price: 249,
-    rating: 4.6,
-    image: "https://images.pexels.com/photos/2092906/pexels-photo-2092906.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 6,
-    name: "Cold Coffee",
-    category: "Drinks",
-    price: 149,
-    rating: 4.7,
-    image: "https://images.pexels.com/photos/4913342/pexels-photo-4913342.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 7,
-    name: "French Fries",
-    category: "Snacks",
-    price: 129,
-    rating: 4.5,
-    image: "https://images.pexels.com/photos/4109268/pexels-photo-4109268.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 8,
-    name: "Paneer Tikka",
-    category: "Starter",
-    price: 299,
-    rating: 4.9,
-    image: "https://images.pexels.com/photos/30749026/pexels-photo-30749026.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 9,
-    name: "Chocolate Cake",
-    category: "Dessert",
-    price: 199,
-    rating: 4.8,
-    image: "https://images.pexels.com/photos/30822780/pexels-photo-30822780.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-  {
-    id: 10,
-    name: "Mango Shake",
-    category: "Drinks",
-    price: 169,
-    rating: 4.7,
-    image: "https://images.pexels.com/photos/7937485/pexels-photo-7937485.jpeg?auto=compress&cs=tinysrgb&w=600",
-  },
-];
-
-// Safely read localStorage data
-const getLocalData = (key) => {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    console.error(`Unable to read ${key}:`, error);
-    return [];
-  }
-};
 
 function FoodMenu() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const [adminFoods, setAdminFoods] = useState([]);
-  const [adminCategories, setAdminCategories] = useState([]);
+  const [foods, setFoods] = useState([]);
+  const [categories, setCategories] = useState(["All"]);
 
-  // Load admin foods and categories
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch foods and categories from Django backend
   useEffect(() => {
-    const loadAdminData = () => {
-      setAdminFoods(getLocalData("foods"));
-      setAdminCategories(getLocalData("categories"));
-    };
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-    loadAdminData();
+        const [foodResponse, categoryResponse] = await Promise.all([
+          API.get("foods/"),
+          API.get("categories/"),
+        ]);
 
-    // Update when admin changes data in the same tab
-    window.addEventListener("adminDataUpdated", loadAdminData);
+        const categoryData = categoryResponse.data;
+        const foodData = foodResponse.data;
 
-    // Update when localStorage changes in another tab
-    window.addEventListener("storage", loadAdminData);
+        const categoryList = Array.isArray(categoryData)
+          ? categoryData
+          : categoryData.results || [];
 
-    return () => {
-      window.removeEventListener("adminDataUpdated", loadAdminData);
-      window.removeEventListener("storage", loadAdminData);
-    };
-  }, []);
+        const foodList = Array.isArray(foodData)
+          ? foodData
+          : foodData.results || [];
 
-  // Convert admin food data into customer menu format
-  const formattedAdminFoods = useMemo(() => {
-    return adminFoods
-      .filter(
-        (food) =>
-          food.status !== false &&
-          food.status !== "false"
-      )
-      .map((food) => {
-        const category = adminCategories.find(
-          (item) => String(item.id) === String(food.category)
+        const formattedFoods = foodList
+          .filter((food) => food.is_available)
+          .map((food) => {
+            const category = categoryList.find(
+              (item) => String(item.id) === String(food.category)
+            );
+
+            return {
+              ...food,
+              category: category?.name || "Other",
+              price: Number(food.price) || 0,
+              rating: 4.5,
+              image:
+                food.image ||
+                "https://placehold.co/600x400?text=FoodHub",
+            };
+          });
+
+        setFoods(formattedFoods);
+
+        const categoryNames = categoryList
+          .filter((category) => category.is_active)
+          .map((category) => category.name);
+
+        setCategories(["All", ...new Set(categoryNames)]);
+      } catch (error) {
+        console.error("Unable to load menu:", error);
+
+        setError(
+          "Unable to load food items. Please check your backend server."
         );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-        return {
-          ...food,
-          category:
-            food.category_name ||
-            category?.name ||
-            (typeof food.category === "string"
-              ? food.category
-              : "Other"),
-          price: Number(food.price) || 0,
-          rating: Number(food.rating) || 4.5,
-          image:
-            food.image ||
-            "https://placehold.co/600x400?text=FoodHub",
-        };
-      });
-  }, [adminFoods, adminCategories]);
-
-  // Combine default foods and admin-added foods
-  const allFoods = useMemo(() => {
-    return [...defaultFoods, ...formattedAdminFoods];
-  }, [formattedAdminFoods]);
-
-  // Create dynamic category list
-  const categories = useMemo(() => {
-    const foodCategories = allFoods.map((food) => food.category);
-    const savedCategories = adminCategories.map(
-      (category) => category.name
-    );
-
-    return [
-      "All",
-      ...new Set([...foodCategories, ...savedCategories].filter(Boolean)),
-    ];
-  }, [allFoods, adminCategories]);
+    loadData();
+  }, []);
 
   // Search and category filtering
   const filteredFoods = useMemo(() => {
-    return allFoods.filter((food) => {
+    return foods.filter((food) => {
       const matchesSearch = food.name
         .toLowerCase()
         .includes(search.toLowerCase().trim());
@@ -196,7 +94,7 @@ function FoodMenu() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [allFoods, search, selectedCategory]);
+  }, [foods, search, selectedCategory]);
 
   // Add food to cart
   const addToCart = (food) => {
@@ -282,69 +180,93 @@ function FoodMenu() {
             </div>
           </div>
 
-          <div className="d-flex flex-wrap justify-content-center gap-2 mb-5">
-            {categories.map((category) => (
+          {loading ? (
+            <div className="text-center py-5">
+              <div
+                className="spinner-border text-warning"
+                role="status"
+              />
+              <p className="mt-3">Loading delicious food...</p>
+            </div>
+          ) : error ? (
+            <div className="text-center py-5">
+              <h3>Unable to Load Menu</h3>
+              <p className="text-danger">{error}</p>
+
               <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`btn ${
-                  selectedCategory === category
-                    ? "btn-dark"
-                    : "btn-outline-dark"
-                } rounded-pill px-4`}
+                className="btn btn-warning"
+                onClick={() => window.location.reload()}
               >
-                {category}
+                Try Again
               </button>
-            ))}
-          </div>
-
-          <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-            <h4 className="mb-0">
-              {selectedCategory === "All"
-                ? "Popular Food Items"
-                : selectedCategory}
-            </h4>
-
-            <span className="text-muted">
-              {filteredFoods.length} items found
-            </span>
-          </div>
-
-          <div className="row align-items-start">
-            {filteredFoods.length === 0 ? (
-              <div className="col-12 text-center py-5">
-                <h3>😕 No Food Found</h3>
-
-                <p className="text-muted">
-                  Try another food name or category.
-                </p>
-
-                <button
-                  type="button"
-                  className="btn btn-warning"
-                  onClick={() => {
-                    setSearch("");
-                    setSelectedCategory("All");
-                  }}
-                >
-                  Clear Filters
-                </button>
+            </div>
+          ) : (
+            <>
+              <div className="d-flex flex-wrap justify-content-center gap-2 mb-5">
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`btn ${
+                      selectedCategory === category
+                        ? "btn-dark"
+                        : "btn-outline-dark"
+                    } rounded-pill px-4`}
+                  >
+                    {category}
+                  </button>
+                ))}
               </div>
-            ) : (
-              filteredFoods.map((food) => (
-                <div
-                  className="col-lg-3 col-md-6 mb-4 align-self-start"
-                  key={food.id}
-                >
-                  <Foodcard
-                    food={food}
-                    onAddToCart={addToCart}
-                  />
-                </div>
-              ))
-            )}
-          </div>
+
+              <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h4 className="mb-0">
+                  {selectedCategory === "All"
+                    ? "Popular Food Items"
+                    : selectedCategory}
+                </h4>
+
+                <span className="text-muted">
+                  {filteredFoods.length} items found
+                </span>
+              </div>
+
+              <div className="row align-items-start">
+                {filteredFoods.length === 0 ? (
+                  <div className="col-12 text-center py-5">
+                    <h3>😕 No Food Found</h3>
+
+                    <p className="text-muted">
+                      Try another food name or category.
+                    </p>
+
+                    <button
+                      type="button"
+                      className="btn btn-warning"
+                      onClick={() => {
+                        setSearch("");
+                        setSelectedCategory("All");
+                      }}
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+                ) : (
+                  filteredFoods.map((food) => (
+                    <div
+                      className="col-lg-3 col-md-6 mb-4 align-self-start"
+                      key={food.id}
+                    >
+                      <Foodcard
+                        food={food}
+                        onAddToCart={addToCart}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+            </>
+          )}
         </div>
       </section>
 
