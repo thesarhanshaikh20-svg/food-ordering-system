@@ -4,6 +4,8 @@
   color: #ffffff;
   padding: 65px 0 0;
   margin-top: 60px;
+  position: relative;
+  overflow: hidden;
 }
 
 .footer-main {
@@ -149,23 +151,140 @@
   transform: translateY(-4px);
 }
 
+/* FOOTER BOTTOM */
 .footer-bottom {
-  min-height: 65px;
+  width: 100%;
+  min-height: 100px;
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: 20px;
   flex-wrap: wrap;
   border-top: 1px solid #343846;
-  padding: 17px 0;
+  padding: 22px 0;
+  visibility: visible;
+  opacity: 1;
 }
 
-.footer-bottom p {
+.footer-bottom::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 30%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ff6b35,
+    #ffb088,
+    transparent
+  );
+  animation: footerLineMove 5s ease-in-out infinite alternate;
+}
+
+@keyframes footerLineMove {
+  from {
+    left: 0;
+  }
+  to {
+    left: 70%;
+  }
+}
+
+.footer-copyright {
   color: #aeb3c0;
   font-size: 12px;
   margin: 0;
+  display: block;
 }
 
+/* DEVELOPER CREDIT */
+.footer-developer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  color: #b8bdc9;
+  font-size: 13px;
+  visibility: visible;
+  opacity: 1;
+  position: relative;
+  z-index: 3;
+  transition: transform 0.3s ease;
+}
+
+.footer-developer span {
+  display: block;
+  color: #b8bdc9;
+  font-size: 13px;
+}
+
+.footer-developer strong {
+  display: inline-block;
+  color: #ff8b61;
+  font-size: 16px;
+  font-weight: 800;
+  background: linear-gradient(
+    90deg,
+    #ff6b35,
+    #ffc09e,
+    #ff6b35
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sarhanGradient 3s linear infinite;
+}
+
+.footer-developer:hover {
+  transform: translateY(-3px);
+}
+
+@keyframes sarhanGradient {
+  to {
+    background-position: 200% center;
+  }
+}
+
+.footer-developer small {
+  display: block;
+  color: #a0a5b2;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.footer-heart {
+  color: #ff6b35;
+  font-size: 13px;
+  margin: 0 3px;
+  animation: footerHeartBeat 1.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 107, 53, 0.5));
+}
+
+@keyframes footerHeartBeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.2);
+  }
+  60% {
+    transform: scale(1);
+  }
+}
+
+/* RESPONSIVE */
 @media (max-width: 767px) {
   .foodhub-footer {
     padding-top: 45px;
@@ -183,6 +302,32 @@
   .footer-bottom {
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     text-align: center;
+    gap: 15px;
+    padding: 24px 0;
+  }
+
+  .footer-developer {
+    align-items: center;
+  }
+
+  .footer-bottom::before {
+    width: 45%;
+    animation-duration: 4s;
+  }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  .footer-bottom::before,
+  .footer-developer strong,
+  .footer-heart {
+    animation: none;
+  }
+
+  .footer-developer,
+  .footer-copyright {
+    transition: none;
   }
 }

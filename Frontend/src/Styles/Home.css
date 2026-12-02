@@ -183,7 +183,7 @@
   border-radius: 50%;
   border: 10px solid white;
   box-shadow: 0 25px 55px #6e391c35;
-  animation: fhFloat 5s ease-in-out infinite;
+  animation: fhFloat 5s ease-in-out infinite, fhHeroImageFade 0.8s ease both;
 }
 
 .fh-floating-card {
@@ -236,6 +236,39 @@
   height: 180px;
   border-radius: 50%;
   background: #ffbd5930;
+}
+
+/* HERO SLIDER INDICATORS */
+
+.fh-slider-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin-top: -4px;
+  position: relative;
+  z-index: 4;
+}
+
+.fh-slider-dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: #d8bda2;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.fh-slider-dots button.active {
+  width: 28px;
+  background: var(--fh-orange);
+}
+
+.fh-slider-dots button:focus-visible {
+  outline: 3px solid #f9731660;
+  outline-offset: 4px;
 }
 
 /* =========================
@@ -583,6 +616,7 @@
   color: #ffbd59;
   font-size: 36px;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 
 .fh-stats p {
@@ -614,6 +648,39 @@
 .fh-final-cta p {
   margin: 15px 0 25px;
   color: var(--fh-text);
+}
+
+/* =========================
+   DEVELOPER CREDIT
+========================= */
+
+.fh-developer-credit {
+  padding: 20px 15px;
+  text-align: center;
+  background: #1c1511;
+  color: #d8c8b8;
+  border-top: 1px solid #ffffff12;
+}
+
+.fh-developer-credit p {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+
+.fh-developer-credit svg {
+  margin: 0 3px;
+  color: #f97316;
+  font-size: 12px;
+}
+
+.fh-developer-credit strong {
+  color: #ffbd59;
+  letter-spacing: 0.3px;
+}
+
+.fh-developer-credit span {
+  color: #a99889;
+  font-size: 12px;
 }
 
 /* =========================
@@ -655,6 +722,17 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes fhHeroImageFade {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -748,6 +826,10 @@
     left: -2%;
   }
 
+  .fh-slider-dots {
+    margin-top: 5px;
+  }
+
   .fh-section {
     padding: 65px 0;
   }
@@ -802,5 +884,9 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .fh-hero-image {
+    animation: none;
   }
 }

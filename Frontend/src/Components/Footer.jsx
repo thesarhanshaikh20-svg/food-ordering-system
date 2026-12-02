@@ -9,6 +9,7 @@ import {
   FaInstagram,
   FaTwitter,
   FaArrowRight,
+  FaHeart,
 } from "react-icons/fa";
 
 import "../Styles/Footer.css";
@@ -51,21 +52,11 @@ function Footer() {
             <h5 className="footer-heading">Quick Links</h5>
 
             <ul className="footer-links">
-              <li>
-                <Link to="/"><FaArrowRight /> Home</Link>
-              </li>
-              <li>
-                <Link to="/menu"><FaArrowRight /> Our Menu</Link>
-              </li>
-              <li>
-                <Link to="/cart"><FaArrowRight /> My Cart</Link>
-              </li>
-              <li>
-                <Link to="/my-orders"><FaArrowRight /> My Orders</Link>
-              </li>
-              <li>
-                <Link to="/login"><FaArrowRight /> Login</Link>
-              </li>
+              <li><Link to="/"><FaArrowRight /> Home</Link></li>
+              <li><Link to="/menu"><FaArrowRight /> Our Menu</Link></li>
+              <li><Link to="/cart"><FaArrowRight /> My Cart</Link></li>
+              <li><Link to="/my-orders"><FaArrowRight /> My Orders</Link></li>
+              <li><Link to="/login"><FaArrowRight /> Login</Link></li>
             </ul>
           </div>
 
@@ -73,15 +64,9 @@ function Footer() {
             <h5 className="footer-heading">Information</h5>
 
             <ul className="footer-links">
-              <li>
-                <Link to="/register"><FaArrowRight /> Register</Link>
-              </li>
-              <li>
-                <Link to="/dashboard"><FaArrowRight /> Dashboard</Link>
-              </li>
-              <li>
-                <Link to="/contact"><FaArrowRight /> Contact Us</Link>
-              </li>
+              <li><Link to="/register"><FaArrowRight /> Register</Link></li>
+              <li><Link to="/dashboard"><FaArrowRight /> Dashboard</Link></li>
+              <li><Link to="/contact"><FaArrowRight /> Contact Us</Link></li>
             </ul>
           </div>
 
@@ -111,13 +96,21 @@ function Footer() {
           </div>
         </div>
 
+        {/* FOOTER BOTTOM */}
         <div className="footer-bottom">
-          <p>
+          <p className="footer-copyright">
             © {new Date().getFullYear()} FoodHub.
             All Rights Reserved.
           </p>
 
-          <p>Made with ❤️ for food lovers</p>
+          <div className="footer-developer">
+            <span>
+              Crafted with <FaHeart className="footer-heart" /> by
+              <strong> Sarhan</strong>
+            </span>
+
+            <small>Made for the love of good food.</small>
+          </div>
         </div>
       </div>
     </footer>
