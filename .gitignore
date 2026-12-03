@@ -1,0 +1,33 @@
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Django files
+*.log
+db.sqlite3
+
+
+# Node.js
+node_modules/
+Frontend/node_modules/
+
+# Vite build files
+Frontend/dist/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,9 +1,17 @@
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-development-key-change-before-production'
+# Load environment variables from Backend/.env
+load_dotenv(BASE_DIR / ".env")
+
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+
+if not SECRET_KEY:
+    raise ValueError("DJANGO_SECRET_KEY is missing from .env file.")
 
 DEBUG = True
 
@@ -26,6 +34,7 @@ INSTALLED_APPS = [
     'foods',
     'orders',
     'payments',
+    'contact',
 ]
 
 MIDDLEWARE = [
@@ -61,11 +70,11 @@ WSGI_APPLICATION = 'foodhub.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'foodhub_db',
-        'USER': 'foodhub_user',
-        'PASSWORD': 'Sarhan@20',
-        'HOST': 'localhost',
-        'PORT': '3307',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '3307'),
         'OPTIONS': {
             'charset': 'utf8mb4',
         },

@@ -65,4 +65,10 @@ export const deleteOrder = async (orderId) => {
   return response.data;
 };
 
+// Submit Contact Message
+export const sendContactMessage = async (contactData) => {
+  const response = await API.post("contact/", contactData);
+  return response.data;
+};
+
 export default API;

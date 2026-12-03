@@ -16,6 +16,8 @@ import {
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 
+import { sendContactMessage } from "../Services/api";
+
 import "../Styles/Contact.css";
 
 function Contact() {
@@ -50,17 +52,19 @@ function Contact() {
         icon: "warning",
         title: "All Fields Required",
         text: "Please fill in all fields.",
+        confirmButtonColor: "#ff6b35",
       });
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(formData.email.trim())) {
       Swal.fire({
         icon: "error",
         title: "Invalid Email",
         text: "Please enter a valid email address.",
+        confirmButtonColor: "#ff6b35",
       });
       return;
     }
@@ -70,6 +74,7 @@ function Contact() {
         icon: "warning",
         title: "Message Too Short",
         text: "Please write at least 10 characters.",
+        confirmButtonColor: "#ff6b35",
       });
       return;
     }
@@ -77,10 +82,17 @@ function Contact() {
     setLoading(true);
 
     try {
+      await sendContactMessage({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
+      });
+
       await Swal.fire({
         icon: "success",
-        title: "Form Submitted!",
-        text: "Your message passed validation. Message delivery will be enabled after backend integration.",
+        title: "Message Sent!",
+        text: "Thank you for contacting FoodHub. We will get back to you soon.",
         confirmButtonColor: "#ff6b35",
       });
 
@@ -89,6 +101,22 @@ function Contact() {
         email: "",
         subject: "",
         message: "",
+      });
+    } catch (error) {
+      const errorData = error.response?.data;
+
+      const errorMessage =
+        typeof errorData === "string"
+          ? errorData
+          : errorData
+            ? Object.values(errorData).flat().join(" ")
+            : "Unable to send your message. Please try again.";
+
+      Swal.fire({
+        icon: "error",
+        title: "Submission Failed",
+        text: errorMessage,
+        confirmButtonColor: "#ff6b35",
       });
     } finally {
       setLoading(false);
@@ -255,7 +283,7 @@ function Contact() {
                         className="contact-btn"
                         disabled={loading}
                       >
-                        {loading ? "Please Wait..." : "Send Message"}
+                        {loading ? "Sending..." : "Send Message"}
                         <FaPaperPlane />
                       </button>
                     </div>
@@ -275,15 +303,30 @@ function Contact() {
           <p>Stay connected with FoodHub.</p>
 
           <div className="social-icons">
-            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
+            <a
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Facebook"
+            >
               <FaFacebook />
             </a>
 
-            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+            >
               <FaInstagram />
             </a>
 
-            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+            >
               <FaLinkedin />
             </a>
           </div>
