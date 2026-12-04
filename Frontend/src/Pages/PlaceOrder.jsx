@@ -25,9 +25,7 @@ function PlaceOrder() {
 
   const [cartItems] = useState(() => {
     try {
-      const savedCart = JSON.parse(
-        localStorage.getItem("cart") || "[]"
-      );
+      const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
       return Array.isArray(savedCart) ? savedCart : [];
     } catch {
       return [];
@@ -100,28 +98,57 @@ function PlaceOrder() {
       return;
     }
 
+    if (formData.payment === "Online") {
+      Swal.fire({
+        icon: "info",
+        title: "Online Payment Unavailable",
+        text: "Please select Cash on Delivery. Online payment integration is not active yet.",
+        confirmButtonColor: "#ff6b35",
+      });
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      Swal.fire({
+        icon: "warning",
+        title: "Login Required",
+        text: "Please login before placing your order.",
+        confirmButtonColor: "#ff6b35",
+      });
+
+      navigate("/login");
+      return;
+    }
+
     try {
       setLoading(true);
 
+      const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const customerEmail = savedUser.email;
+
+      if (!customerEmail) {
+        throw new Error("Your account email was not found. Please login again.");
+      }
+
       const orderData = {
         customer_name: formData.name.trim(),
-        phone: formData.phone.trim(),
-        address: formData.address.trim(),
-        total_amount: totalAmount,
+        customer_email: customerEmail,
+        customer_phone: formData.phone.trim(),
+        delivery_address: formData.address.trim(),
         items: cartItems.map((item) => ({
-          food: item.id,
+          food_id: Number(item.id),
           quantity: Number(item.quantity) || 1,
-          price: Number(item.price),
-          subtotal:
-            Number(item.price) * (Number(item.quantity) || 1),
         })),
       };
 
-      await createOrder(orderData);
+      const response = await createOrder(orderData);
 
       localStorage.removeItem("cart");
-
       window.dispatchEvent(new Event("cartUpdated"));
+
+      const finalAmount = Number(response.total_amount);
 
       await Swal.fire({
         icon: "success",
@@ -129,7 +156,8 @@ function PlaceOrder() {
         html: `
           <p>Thank you, <strong>${formData.name.replace(/[&<>"']/g, "")}</strong>!</p>
           <p>Your order has been submitted successfully.</p>
-          <h3 style="color:#ff6b35;">₹${totalAmount}</h3>
+          <p>Order ID: <strong>#${response.id}</strong></p>
+          <h3 style="color:#ff6b35;">₹${finalAmount.toFixed(2)}</h3>
         `,
         confirmButtonText: "View My Orders",
         confirmButtonColor: "#ff6b35",
@@ -137,14 +165,38 @@ function PlaceOrder() {
 
       navigate("/my-orders");
     } catch (error) {
-      console.error("Order error:", error);
+      console.error("Order error:", error.response?.data || error);
+
+      let message = "Something went wrong. Please try again.";
+
+      if (error.response?.data) {
+        const data = error.response.data;
+
+        if (typeof data.detail === "string") {
+          message = data.detail;
+        } else if (typeof data === "string") {
+          message = data;
+        } else {
+          message = Object.entries(data)
+            .map(([field, errors]) => {
+              const errorText = Array.isArray(errors)
+                ? errors.join(", ")
+                : typeof errors === "string"
+                  ? errors
+                  : JSON.stringify(errors);
+
+              return `${field}: ${errorText}`;
+            })
+            .join("\n");
+        }
+      } else if (error.message) {
+        message = error.message;
+      }
 
       Swal.fire({
         icon: "error",
         title: "Failed To Place Order",
-        text:
-          error.response?.data?.detail ||
-          "Something went wrong. Please try again.",
+        text: message,
         confirmButtonColor: "#ff6b35",
       });
     } finally {
@@ -158,16 +210,13 @@ function PlaceOrder() {
 
       <section className="place-order-page">
         <div className="container">
-
           <div className="order-page-header">
             <span className="badge bg-warning text-dark mb-3">
               <FaShoppingBag className="me-2" />
               CHECKOUT
             </span>
 
-            <h1 className="order-title">
-              Complete Your Order
-            </h1>
+            <h1 className="order-title">Complete Your Order</h1>
 
             <p>
               Just a few details and your delicious food will be on its way!
@@ -194,18 +243,14 @@ function PlaceOrder() {
             </div>
           ) : (
             <div className="row">
-
               <div className="col-lg-7 mb-4">
-
                 <div className="order-card">
-
                   <h4 className="mb-4">
                     <FaMapMarkerAlt className="me-2 text-warning" />
                     Delivery Information
                   </h4>
 
                   <form onSubmit={handleOrder}>
-
                     <div className="mb-3">
                       <label className="form-label">
                         <FaUser className="me-2 text-secondary" />
@@ -259,12 +304,9 @@ function PlaceOrder() {
                       />
                     </div>
 
-                    <h5 className="mb-3">
-                      Payment Method
-                    </h5>
+                    <h5 className="mb-3">Payment Method</h5>
 
                     <div className="payment-option mb-4">
-
                       <label className="payment-choice">
                         <input
                           type="radio"
@@ -294,7 +336,6 @@ function PlaceOrder() {
                           Online Payment
                         </span>
                       </label>
-
                     </div>
 
                     {formData.payment === "Online" && (
@@ -313,24 +354,18 @@ function PlaceOrder() {
                         ? "Placing Your Order..."
                         : "Confirm Order"}
                     </button>
-
                   </form>
-
                 </div>
-
               </div>
 
               <div className="col-lg-5">
-
                 <div className="order-card order-summary-card">
-
                   <h4 className="mb-4">
                     <FaShoppingBag className="me-2 text-warning" />
                     Order Summary
                   </h4>
 
                   <div className="order-items-list">
-
                     {cartItems.map((item, index) => (
                       <div
                         className="summary-item"
@@ -344,11 +379,14 @@ function PlaceOrder() {
                         </div>
 
                         <strong>
-                          ₹{Number(item.price) * (Number(item.quantity) || 1)}
+                          ₹
+                          {(
+                            Number(item.price) *
+                            (Number(item.quantity) || 1)
+                          ).toFixed(2)}
                         </strong>
                       </div>
                     ))}
-
                   </div>
 
                   <hr />
@@ -360,7 +398,7 @@ function PlaceOrder() {
 
                   <div className="summary-item">
                     <span>Subtotal</span>
-                    <strong>₹{totalAmount}</strong>
+                    <strong>₹{totalAmount.toFixed(2)}</strong>
                   </div>
 
                   <div className="summary-item">
@@ -372,7 +410,7 @@ function PlaceOrder() {
 
                   <div className="summary-item final-total">
                     <h5>Total Amount</h5>
-                    <h4>₹{totalAmount}</h4>
+                    <h4>₹{totalAmount.toFixed(2)}</h4>
                   </div>
 
                   <div className="secure-checkout">
@@ -380,21 +418,14 @@ function PlaceOrder() {
                     Your order details are handled securely.
                   </div>
 
-                  <Link
-                    to="/cart"
-                    className="back-cart-link"
-                  >
+                  <Link to="/cart" className="back-cart-link">
                     <FaArrowLeft className="me-2" />
                     Back to Cart
                   </Link>
-
                 </div>
-
               </div>
-
             </div>
           )}
-
         </div>
       </section>
 

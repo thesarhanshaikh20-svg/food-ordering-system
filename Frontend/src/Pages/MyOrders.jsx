@@ -33,17 +33,26 @@ function MyOrders() {
 
       const response = await getOrders();
 
-      const data = Array.isArray(response.data)
-        ? response.data
-        : response.data.results || [];
+      // Supports both paginated and non-paginated Django responses
+      const data = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.results)
+          ? response.results
+          : [];
 
       setOrders(data);
     } catch (err) {
-      console.error("Orders loading error:", err);
+      console.error("Orders loading error:", err.response?.data || err);
+
       setOrders([]);
-      setError(
-        "Unable to connect to the server. Your orders will appear here once the backend is connected."
-      );
+
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        setError("Please login again to view your orders.");
+      } else {
+        setError(
+          "Unable to connect to the server. Please check your backend connection and try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -67,6 +76,9 @@ function MyOrders() {
       case "out for delivery":
         return "status-out";
 
+      case "confirmed":
+        return "status-preparing";
+
       default:
         return "status-pending";
     }
@@ -74,11 +86,11 @@ function MyOrders() {
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
+      const searchText = search.trim().toLowerCase();
+
       const matchesSearch =
-        String(order.id).includes(search.trim()) ||
-        (order.customer_name || "")
-          .toLowerCase()
-          .includes(search.toLowerCase().trim());
+        String(order.id).includes(searchText) ||
+        (order.customer_name || "").toLowerCase().includes(searchText);
 
       const matchesStatus =
         selectedStatus === "All" ||
@@ -90,10 +102,29 @@ function MyOrders() {
   }, [orders, search, selectedStatus]);
 
   const totalAmount = orders.reduce(
-    (total, order) =>
-      total + Number(order.total_amount || 0),
+    (total, order) => total + Number(order.total_amount || 0),
     0
   );
+
+  const deliveredOrders = orders.filter(
+    (order) => (order.status || "").toLowerCase() === "delivered"
+  ).length;
+
+  const formatDate = (date) => {
+    if (!date) return "Not available";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not available";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
   return (
     <>
@@ -101,16 +132,13 @@ function MyOrders() {
 
       <section className="orders-page">
         <div className="container">
-
           <div className="orders-page-header">
             <span className="badge bg-warning text-dark mb-3">
               <FaShoppingBag className="me-2" />
               ORDER HISTORY
             </span>
 
-            <h1 className="orders-title">
-              My Orders
-            </h1>
+            <h1 className="orders-title">My Orders</h1>
 
             <p>
               Track your orders and view your previous purchases.
@@ -118,7 +146,6 @@ function MyOrders() {
           </div>
 
           <div className="row g-3 mb-4">
-
             <div className="col-md-4">
               <div className="order-stat-card">
                 <div className="order-stat-icon">
@@ -140,7 +167,7 @@ function MyOrders() {
 
                 <div>
                   <span>Total Spending</span>
-                  <h3>₹{totalAmount}</h3>
+                  <h3>₹{totalAmount.toFixed(2)}</h3>
                 </div>
               </div>
             </div>
@@ -153,23 +180,13 @@ function MyOrders() {
 
                 <div>
                   <span>Delivered Orders</span>
-                  <h3>
-                    {
-                      orders.filter(
-                        (order) =>
-                          (order.status || "").toLowerCase() ===
-                          "delivered"
-                      ).length
-                    }
-                  </h3>
+                  <h3>{deliveredOrders}</h3>
                 </div>
               </div>
             </div>
-
           </div>
 
           <div className="orders-toolbar">
-
             <div className="orders-search">
               <FaSearch />
 
@@ -188,8 +205,9 @@ function MyOrders() {
             >
               <option value="All">All Orders</option>
               <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
               <option value="Preparing">Preparing</option>
-              <option value="Out For Delivery">Out For Delivery</option>
+              <option value="Out for Delivery">Out for Delivery</option>
               <option value="Delivered">Delivered</option>
               <option value="Cancelled">Cancelled</option>
             </select>
@@ -203,7 +221,6 @@ function MyOrders() {
               <FaRedo className={loading ? "fa-spin" : ""} />
               Refresh
             </button>
-
           </div>
 
           {loading ? (
@@ -214,8 +231,11 @@ function MyOrders() {
           ) : error ? (
             <div className="orders-error">
               <FaBoxOpen />
+
               <h4>Orders Are Not Available</h4>
+
               <p>{error}</p>
+
               <button
                 type="button"
                 className="orders-retry-btn"
@@ -263,17 +283,11 @@ function MyOrders() {
             </div>
           ) : (
             <div className="orders-list">
-
               {filteredOrders.map((order) => (
                 <div className="order-card" key={order.id}>
-
                   <div className="order-header">
-
                     <div>
-                      <span className="order-id-label">
-                        ORDER ID
-                      </span>
-
+                      <span className="order-id-label">ORDER ID</span>
                       <h4>#{order.id}</h4>
                     </div>
 
@@ -284,46 +298,37 @@ function MyOrders() {
                     >
                       {order.status || "Pending"}
                     </span>
-
                   </div>
 
                   <div className="order-details-grid">
-
                     <div className="order-detail">
                       <FaCalendarAlt />
+
                       <div>
                         <small>Order Date</small>
-                        <p>
-                          {order.order_date
-                            ? new Date(order.order_date).toLocaleDateString(
-                                "en-IN",
-                                {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                }
-                              )
-                            : "Not available"}
-                        </p>
+                        <p>{formatDate(order.created_at)}</p>
                       </div>
                     </div>
 
                     <div className="order-detail">
                       <FaPhone />
+
                       <div>
                         <small>Phone Number</small>
-                        <p>{order.phone || "Not available"}</p>
+                        <p>{order.customer_phone || "Not available"}</p>
                       </div>
                     </div>
 
                     <div className="order-detail">
                       <FaMapMarkerAlt />
+
                       <div>
                         <small>Delivery Address</small>
-                        <p>{order.address || "Not available"}</p>
+                        <p>
+                          {order.delivery_address || "Not available"}
+                        </p>
                       </div>
                     </div>
-
                   </div>
 
                   <hr />
@@ -335,41 +340,38 @@ function MyOrders() {
                   <div className="ordered-items-list">
                     {order.items?.length > 0 ? (
                       order.items.map((item) => (
-                        <div
-                          className="ordered-item"
-                          key={item.id}
-                        >
+                        <div className="ordered-item" key={item.id}>
                           <span>
-                            {item.food_name || item.name || "Food Item"}
+                            {item.food_name || "Food Item"}
                           </span>
 
                           <span>
                             Qty: {item.quantity}
                           </span>
 
-                          {item.subtotal != null && (
-                            <strong>₹{item.subtotal}</strong>
-                          )}
+                          <strong>
+                            ₹{Number(item.subtotal || 0).toFixed(2)}
+                          </strong>
                         </div>
                       ))
                     ) : (
                       <p className="text-muted">
-                        No item details available.
+                        No item details available for this order.
                       </p>
                     )}
                   </div>
 
                   <div className="order-footer">
                     <span>Total Amount</span>
-                    <h4>₹{order.total_amount}</h4>
-                  </div>
 
+                    <h4>
+                      ₹{Number(order.total_amount || 0).toFixed(2)}
+                    </h4>
+                  </div>
                 </div>
               ))}
-
             </div>
           )}
-
         </div>
       </section>
 

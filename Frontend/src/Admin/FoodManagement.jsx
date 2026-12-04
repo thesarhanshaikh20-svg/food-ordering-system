@@ -5,20 +5,23 @@ import Swal from "sweetalert2";
 import Navbar from "../Components/Navbar";
 import AdminSidebar from "./AdminSidebar";
 
+import {
+  getFoods,
+  getCategories,
+  createFood,
+  updateFood,
+  deleteFood,
+} from "../Services/api";
+
 import "../Styles/FoodManagement.css";
 
-const FOOD_KEY = "foods";
-const CATEGORY_KEY = "categories";
 const PLACEHOLDER_IMAGE =
   "https://placehold.co/600x400?text=FoodHub";
 
-const readLocalData = (key) => {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+const getList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.results)) return data.results;
+  return [];
 };
 
 function FoodManagement() {
@@ -28,42 +31,87 @@ function FoodManagement() {
   const [foodName, setFoodName] = useState("");
   const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
-  const [image, setImage] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
 
   const [search, setSearch] = useState("");
   const [editId, setEditId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+
+      const [foodData, categoryData] = await Promise.all([
+        getFoods(),
+        getCategories(),
+      ]);
+
+      setFoods(getList(foodData));
+      setCategories(getList(categoryData));
+    } catch (error) {
+      console.error("Food loading error:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Loading Failed",
+        text: "Unable to load foods or categories from database.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    setCategories(readLocalData(CATEGORY_KEY));
-    setFoods(readLocalData(FOOD_KEY));
+    loadData();
   }, []);
-
-  const saveFoods = (updatedFoods) => {
-    localStorage.setItem(FOOD_KEY, JSON.stringify(updatedFoods));
-    setFoods(updatedFoods);
-
-    // Refresh Admin Dashboard statistics
-    window.dispatchEvent(new Event("adminDataUpdated"));
-  };
 
   const resetForm = () => {
     setFoodName("");
     setCategory("");
     setPrice("");
-    setImage("");
+    setImageFile(null);
+    setImagePreview("");
     setEditId(null);
+
+    const fileInput = document.getElementById("food-image-input");
+    if (fileInput) fileInput.value = "";
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      setImageFile(null);
+      setImagePreview("");
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      Swal.fire({
+        icon: "warning",
+        title: "Invalid Image",
+        text: "Please select a valid image file.",
+      });
+
+      e.target.value = "";
+      return;
+    }
+
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const name = foodName.trim();
+    const numericPrice = Number(price);
+
     const selectedCategory = categories.find(
       (item) => String(item.id) === String(category)
     );
-    const numericPrice = Number(price);
-    const imageUrl = image.trim();
 
     if (!name || !category || !price) {
       Swal.fire({
@@ -87,26 +135,9 @@ function FoodManagement() {
       Swal.fire({
         icon: "warning",
         title: "Invalid Price",
-        text: "Please enter a price greater than zero.",
+        text: "Please enter a valid price greater than zero.",
       });
       return;
-    }
-
-    if (imageUrl) {
-      try {
-        const parsedUrl = new URL(imageUrl);
-
-        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-          throw new Error("Invalid image URL");
-        }
-      } catch {
-        Swal.fire({
-          icon: "warning",
-          title: "Invalid Image URL",
-          text: "Enter a valid image URL starting with http:// or https://.",
-        });
-        return;
-      }
     }
 
     const duplicate = foods.some(
@@ -120,63 +151,59 @@ function FoodManagement() {
       Swal.fire({
         icon: "warning",
         title: "Food Already Exists",
-        text: "This food item is already in the selected category.",
+        text: "This food item already exists in this category.",
       });
       return;
     }
 
-    setSaving(true);
+    const formData = new FormData();
 
-    const foodData = {
-      name,
-      category: Number(category),
-      category_name: selectedCategory.name,
-      description: `${name} Description`,
-      price: numericPrice,
-      image: imageUrl,
-      status: true,
-    };
+    formData.append("name", name);
+    formData.append("category", category);
+    formData.append("description", `${name} Description`);
+    formData.append("price", numericPrice.toFixed(2));
+    formData.append("is_available", "true");
+
+    if (imageFile) {
+      formData.append("image", imageFile);
+    }
 
     try {
-      let updatedFoods;
+      setSaving(true);
 
       if (editId !== null) {
-        updatedFoods = foods.map((item) =>
-          String(item.id) === String(editId)
-            ? { ...item, ...foodData }
-            : item
-        );
+        await updateFood(editId, formData);
       } else {
-        updatedFoods = [
-          ...foods,
-          {
-            id: Date.now(),
-            ...foodData,
-          },
-        ];
+        await createFood(formData);
       }
 
-      saveFoods(updatedFoods);
+      await loadData();
 
       await Swal.fire({
         icon: "success",
         title: editId !== null ? "Food Updated!" : "Food Added!",
-        text:
-          editId !== null
-            ? "Food details have been updated."
-            : "Your new food item has been added.",
+        text: "Food details have been saved to the database.",
         timer: 1500,
         showConfirmButton: false,
       });
 
       resetForm();
+      window.dispatchEvent(new Event("adminDataUpdated"));
     } catch (error) {
-      console.error("Food save error:", error);
+      console.error("Food save error:", error.response?.data || error);
+
+      const errorData = error.response?.data;
+      const errorMessage =
+        typeof errorData === "string"
+          ? errorData
+          : errorData
+            ? JSON.stringify(errorData)
+            : "Unable to save food. Please check your backend.";
 
       Swal.fire({
         icon: "error",
         title: "Operation Failed",
-        text: "Unable to save this food item.",
+        text: errorMessage,
       });
     } finally {
       setSaving(false);
@@ -187,7 +214,8 @@ function FoodManagement() {
     setFoodName(food.name || "");
     setCategory(String(food.category ?? ""));
     setPrice(String(food.price ?? ""));
-    setImage(food.image || "");
+    setImageFile(null);
+    setImagePreview(food.image || "");
     setEditId(food.id);
 
     window.scrollTo({
@@ -199,7 +227,7 @@ function FoodManagement() {
   const deleteFoodItem = async (id) => {
     const result = await Swal.fire({
       title: "Delete Food Item?",
-      text: "This food item will be removed from your menu list.",
+      text: "This food item will be removed from your database.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
@@ -211,15 +239,15 @@ function FoodManagement() {
     if (!result.isConfirmed) return;
 
     try {
-      const updatedFoods = foods.filter(
-        (item) => String(item.id) !== String(id)
-      );
-
-      saveFoods(updatedFoods);
+      await deleteFood(id);
 
       if (String(editId) === String(id)) {
         resetForm();
       }
+
+      await loadData();
+
+      window.dispatchEvent(new Event("adminDataUpdated"));
 
       Swal.fire({
         icon: "success",
@@ -228,7 +256,7 @@ function FoodManagement() {
         showConfirmButton: false,
       });
     } catch (error) {
-      console.error("Food delete error:", error);
+      console.error("Food delete error:", error.response?.data || error);
 
       Swal.fire({
         icon: "error",
@@ -243,11 +271,7 @@ function FoodManagement() {
       (item) => String(item.id) === String(food.category)
     );
 
-    return (
-      matchingCategory?.name ||
-      food.category_name ||
-      "Uncategorized"
-    );
+    return matchingCategory?.name || "Uncategorized";
   };
 
   const filteredFoods = foods.filter((food) => {
@@ -267,8 +291,6 @@ function FoodManagement() {
         <AdminSidebar />
 
         <main className="food-content">
-          {/* Page Header */}
-
           <div className="food-header-section">
             <div>
               <span className="food-page-label">
@@ -285,13 +307,11 @@ function FoodManagement() {
             </div>
 
             <div className="food-stats-card">
-              <span> TOTAL FOOD ITEMS </span>
+              <span>TOTAL FOOD ITEMS</span>
               <h2>{foods.length}</h2>
               <p>Items in your menu</p>
             </div>
           </div>
-
-          {/* Add / Edit Food Form */}
 
           <section className="food-card-box">
             <div className="food-card-heading">
@@ -304,9 +324,7 @@ function FoodManagement() {
                   {editId !== null ? "Update Food Item" : "Add New Food"}
                 </h4>
 
-                <p>
-                  Enter the food details below.
-                </p>
+                <p>Enter the food details below.</p>
               </div>
             </div>
 
@@ -330,8 +348,9 @@ function FoodManagement() {
                     placeholder="Example: Cheese Pizza"
                     value={foodName}
                     onChange={(e) => setFoodName(e.target.value)}
-                    maxLength={100}
+                    maxLength={150}
                     disabled={saving}
+                    required
                   />
                 </div>
 
@@ -345,6 +364,7 @@ function FoodManagement() {
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     disabled={saving || categories.length === 0}
+                    required
                   >
                     <option value="">Select Category</option>
 
@@ -370,32 +390,33 @@ function FoodManagement() {
                     min="0.01"
                     step="0.01"
                     disabled={saving}
+                    required
                   />
                 </div>
 
                 <div className="col-lg-6 col-md-6 mb-3">
                   <label className="food-form-label">
-                    Image URL (Optional)
+                    Food Image (Optional)
                   </label>
 
                   <input
-                    type="url"
+                    id="food-image-input"
+                    type="file"
+                    accept="image/*"
                     className="form-control food-form-control"
-                    placeholder="https://example.com/food.jpg"
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
+                    onChange={handleImageChange}
                     disabled={saving}
                   />
                 </div>
 
-                {image.trim() && (
+                {imagePreview && (
                   <div className="col-12 mb-3">
                     <label className="food-form-label">
                       Image Preview
                     </label>
 
                     <img
-                      src={image}
+                      src={imagePreview}
                       alt="Food preview"
                       className="food-preview"
                       onError={(e) => {
@@ -433,8 +454,6 @@ function FoodManagement() {
             </form>
           </section>
 
-          {/* Food List */}
-
           <section className="food-card-box">
             <div className="food-list-heading">
               <div>
@@ -459,7 +478,11 @@ function FoodManagement() {
               />
             </div>
 
-            {filteredFoods.length === 0 ? (
+            {loading ? (
+              <div className="food-empty-state">
+                <h5>Loading Food Items...</h5>
+              </div>
+            ) : filteredFoods.length === 0 ? (
               <div className="food-empty-state">
                 <span>🍽️</span>
 
@@ -505,7 +528,7 @@ function FoodManagement() {
 
                         <div className="food-item-status">
                           <span className="food-item-status-dot" />
-                          Active
+                          {food.is_available ? "Active" : "Unavailable"}
                         </div>
                       </div>
 

@@ -5,20 +5,19 @@ import Swal from "sweetalert2";
 import Navbar from "../Components/Navbar";
 import AdminSidebar from "./AdminSidebar";
 
+import {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from "../Services/api";
+
 import "../Styles/CategoryManagement.css";
 
-const STORAGE_KEY = "categories";
-
-const readCategories = () => {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+const getList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.results)) return data.results;
+  return [];
 };
 
 function CategoryManagement() {
@@ -29,22 +28,27 @@ function CategoryManagement() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    setCategories(readCategories());
-    setLoading(false);
-  }, []);
+  const loadCategories = async () => {
+    try {
+      setLoading(true);
+      const data = await getCategories();
+      setCategories(getList(data));
+    } catch (error) {
+      console.error("Category loading error:", error);
 
-  const saveCategories = (updatedCategories) => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(updatedCategories)
-    );
-
-    setCategories(updatedCategories);
-
-    // Refresh Admin Dashboard statistics
-    window.dispatchEvent(new Event("adminDataUpdated"));
+      Swal.fire({
+        icon: "error",
+        title: "Loading Failed",
+        text: "Unable to load categories from database.",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
 
   const resetForm = () => {
     setCategory("");
@@ -81,53 +85,46 @@ function CategoryManagement() {
       return;
     }
 
-    setSaving(true);
-
     try {
-      let updatedCategories;
+      setSaving(true);
 
       if (editId !== null) {
-        updatedCategories = categories.map((item) =>
-          String(item.id) === String(editId)
-            ? { ...item, name: categoryName }
-            : item
-        );
-      } else {
-        const newCategory = {
-          id: Date.now(),
+        await updateCategory(editId, {
           name: categoryName,
-        };
-
-        updatedCategories = [
-          ...categories,
-          newCategory,
-        ];
+        });
+      } else {
+        await createCategory({
+          name: categoryName,
+          is_active: true,
+        });
       }
 
-      saveCategories(updatedCategories);
+      await loadCategories();
 
       Swal.fire({
         icon: "success",
-        title:
-          editId !== null
-            ? "Category Updated!"
-            : "Category Added!",
-        text:
-          editId !== null
-            ? "Your category has been updated successfully."
-            : "Your new category has been added successfully.",
+        title: editId !== null
+          ? "Category Updated!"
+          : "Category Added!",
+        text: "Category saved successfully in database.",
         timer: 1600,
         showConfirmButton: false,
       });
 
       resetForm();
+      window.dispatchEvent(new Event("adminDataUpdated"));
     } catch (error) {
-      console.error("Category save error:", error);
+      console.error(
+        "Category save error:",
+        error.response?.data || error
+      );
 
       Swal.fire({
         icon: "error",
-        title: "Something Went Wrong",
-        text: "Unable to save the category.",
+        title: "Operation Failed",
+        text: JSON.stringify(
+          error.response?.data || "Unable to save category."
+        ),
       });
     } finally {
       setSaving(false);
@@ -151,7 +148,7 @@ function CategoryManagement() {
   const deleteCategoryItem = async (id) => {
     const result = await Swal.fire({
       title: "Delete Category?",
-      text: "This category will be removed from your category list.",
+      text: "Deleting a category may also delete its related food items. Continue only if you intend to remove them.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
@@ -163,15 +160,15 @@ function CategoryManagement() {
     if (!result.isConfirmed) return;
 
     try {
-      const updatedCategories = categories.filter(
-        (item) => String(item.id) !== String(id)
-      );
-
-      saveCategories(updatedCategories);
+      await deleteCategory(id);
 
       if (String(editId) === String(id)) {
         resetForm();
       }
+
+      await loadCategories();
+
+      window.dispatchEvent(new Event("adminDataUpdated"));
 
       Swal.fire({
         icon: "success",
@@ -180,12 +177,17 @@ function CategoryManagement() {
         showConfirmButton: false,
       });
     } catch (error) {
-      console.error("Category delete error:", error);
+      console.error(
+        "Category delete error:",
+        error.response?.data || error
+      );
 
       Swal.fire({
         icon: "error",
         title: "Delete Failed",
-        text: "Unable to delete this category.",
+        text: JSON.stringify(
+          error.response?.data || "Unable to delete category."
+        ),
       });
     }
   };
@@ -204,8 +206,6 @@ function CategoryManagement() {
         <AdminSidebar />
 
         <main className="category-content">
-          {/* Page Header */}
-
           <div className="category-header-section">
             <div>
               <span className="category-page-label">
@@ -226,8 +226,6 @@ function CategoryManagement() {
               <h3>{categories.length}</h3>
             </div>
           </div>
-
-          {/* Add / Edit Form */}
 
           <section className="category-custom-card">
             <div className="category-card-heading">
@@ -259,11 +257,10 @@ function CategoryManagement() {
                 className="form-control category-input"
                 placeholder="Enter category name..."
                 value={category}
-                onChange={(e) =>
-                  setCategory(e.target.value)
-                }
-                maxLength={60}
+                onChange={(e) => setCategory(e.target.value)}
+                maxLength={100}
                 disabled={saving}
+                required
               />
 
               <button
@@ -291,8 +288,6 @@ function CategoryManagement() {
             </form>
           </section>
 
-          {/* Search and Category List */}
-
           <section className="category-custom-card">
             <div className="category-list-heading">
               <div>
@@ -315,9 +310,7 @@ function CategoryManagement() {
                 className="form-control category-search-input"
                 placeholder="Search categories..."
                 value={search}
-                onChange={(e) =>
-                  setSearch(e.target.value)
-                }
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
 
@@ -382,7 +375,9 @@ function CategoryManagement() {
 
                         <td>
                           <span className="category-active-badge">
-                            Active
+                            {item.is_active === false
+                              ? "Inactive"
+                              : "Active"}
                           </span>
                         </td>
 
@@ -391,9 +386,7 @@ function CategoryManagement() {
                             <button
                               type="button"
                               className="category-edit-btn"
-                              onClick={() =>
-                                editCategoryItem(item)
-                              }
+                              onClick={() => editCategoryItem(item)}
                             >
                               ✏️ Edit
                             </button>
@@ -401,9 +394,7 @@ function CategoryManagement() {
                             <button
                               type="button"
                               className="category-delete-btn"
-                              onClick={() =>
-                                deleteCategoryItem(item.id)
-                              }
+                              onClick={() => deleteCategoryItem(item.id)}
                             >
                               🗑️ Delete
                             </button>
@@ -416,7 +407,6 @@ function CategoryManagement() {
               </table>
             </div>
           </section>
-
         </main>
       </div>
     </>

@@ -3,72 +3,74 @@ import axios from "axios";
 
 const API = axios.create({
   baseURL: "http://127.0.0.1:8000/api/",
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
-// Login
-export const loginUser = async (userData) => {
-  const response = await API.post("users/login/", userData);
-  return response.data;
-};
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
 
-// Registration
-export const registerUser = async (userData) => {
-  const response = await API.post("users/register/", userData);
-  return response.data;
-};
-
-// Logout
-export const logoutUser = async (token) => {
-  const response = await API.post(
-    "users/logout/",
-    {},
-    {
-      headers: {
-        Authorization: `Token ${token}`,
-      },
+    if (token) {
+      config.headers.Authorization = `Token ${token}`;
     }
-  );
-  return response.data;
-};
 
-// Create Order
-export const createOrder = async (orderData) => {
-  const response = await API.post("orders/", orderData);
-  return response.data;
-};
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-// Get Orders
-export const getOrders = async (token) => {
-  const response = await API.get("orders/", {
-    headers: {
-      Authorization: `Token ${token}`,
-    },
-  });
-  return response.data;
-};
+// Authentication
+export const loginUser = async (data) =>
+  (await API.post("users/login/", data)).data;
 
-// Update Order
-export const updateOrder = async (orderId, orderData) => {
-  const response = await API.patch(
-    `orders/${orderId}/`,
-    orderData
-  );
-  return response.data;
-};
+export const registerUser = async (data) =>
+  (await API.post("users/register/", data)).data;
 
-// Delete Order
-export const deleteOrder = async (orderId) => {
-  const response = await API.delete(`orders/${orderId}/`);
-  return response.data;
-};
+export const logoutUser = async (token) =>
+  (await API.post("users/logout/", {}, {
+    headers: { Authorization: `Token ${token}` },
+  })).data;
 
-// Submit Contact Message
-export const sendContactMessage = async (contactData) => {
-  const response = await API.post("contact/", contactData);
-  return response.data;
-};
+// Food APIs
+export const getFoods = async () =>
+  (await API.get("foods/")).data;
+
+export const createFood = async (data) =>
+  (await API.post("foods/", data)).data;
+
+export const updateFood = async (id, data) =>
+  (await API.patch(`foods/${id}/`, data)).data;
+
+export const deleteFood = async (id) =>
+  (await API.delete(`foods/${id}/`)).data;
+
+// Category APIs
+export const getCategories = async () =>
+  (await API.get("categories/")).data;
+
+export const createCategory = async (data) =>
+  (await API.post("categories/", data)).data;
+
+export const updateCategory = async (id, data) =>
+  (await API.patch(`categories/${id}/`, data)).data;
+
+export const deleteCategory = async (id) =>
+  (await API.delete(`categories/${id}/`)).data;
+
+// Order APIs
+export const createOrder = async (data) =>
+  (await API.post("orders/", data)).data;
+
+export const getOrders = async () =>
+  (await API.get("orders/")).data;
+
+export const updateOrder = async (id, data) =>
+  (await API.patch(`orders/${id}/`, data)).data;
+
+export const deleteOrder = async (id) =>
+  (await API.delete(`orders/${id}/`)).data;
+
+// Contact API
+export const sendContactMessage = async (data) =>
+  (await API.post("contact/", data)).data;
 
 export default API;
