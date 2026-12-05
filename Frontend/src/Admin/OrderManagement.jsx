@@ -26,9 +26,9 @@ function OrderManagement() {
 
       const response = await getOrders();
 
-      const data = Array.isArray(response.data)
-        ? response.data
-        : response.data?.results || [];
+      const data = Array.isArray(response)
+        ? response
+        : response?.results || [];
 
       setOrders(data);
 
@@ -58,7 +58,7 @@ function OrderManagement() {
         return "danger";
       case "Preparing":
         return "info";
-      case "Out For Delivery":
+      case "Out for Delivery":
         return "primary";
       default:
         return "warning";
@@ -69,10 +69,7 @@ function OrderManagement() {
     if (order.status === status) return;
 
     try {
-      await updateOrder(order.id, {
-        ...order,
-        status,
-      });
+      await updateOrder(order.id, { status });
 
       const updatedOrders = orders.map((item) =>
         String(item.id) === String(order.id)
@@ -81,6 +78,7 @@ function OrderManagement() {
       );
 
       setOrders(updatedOrders);
+
       localStorage.setItem(
         "orders",
         JSON.stringify(updatedOrders)
@@ -127,6 +125,7 @@ function OrderManagement() {
       );
 
       setOrders(updatedOrders);
+
       localStorage.setItem(
         "orders",
         JSON.stringify(updatedOrders)
@@ -155,9 +154,9 @@ function OrderManagement() {
     const searchText = search.toLowerCase().trim();
 
     return orders.filter((order) => {
-      const customerName = String(
-        order.customer_name || ""
-      ).toLowerCase();
+      const customerName = order.account_deleted
+        ? "account deleted"
+        : String(order.customer_name || "").toLowerCase();
 
       const orderId = String(order.id || "").toLowerCase();
 
@@ -281,120 +280,146 @@ function OrderManagement() {
               </p>
             </div>
           ) : (
-            filteredOrders.map((order) => (
-              <div
-                key={order.id}
-                className="order-card"
-              >
-                <div className="order-header">
-                  <h4>Order #{order.id}</h4>
+            <div className="orders-list">
+              {filteredOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="order-card"
+                >
+                  <div className="order-header">
+                    <h4>Order #{order.id}</h4>
 
-                  <span
-                    className={`badge bg-${getStatusClass(
-                      order.status
-                    )}`}
-                  >
-                    {order.status || "Pending"}
-                  </span>
-                </div>
-
-                <div className="row mt-3">
-                  <div className="col-md-6">
-                    <h6>👤 Customer Details</h6>
-
-                    <p>
-                      <strong>Name:</strong>{" "}
-                      {order.customer_name || "N/A"}
-                    </p>
-
-                    <p>
-                      <strong>Phone:</strong>{" "}
-                      {order.phone || "N/A"}
-                    </p>
-
-                    <p>
-                      <strong>Address:</strong>{" "}
-                      {order.address || "N/A"}
-                    </p>
+                    <span
+                      className={`badge bg-${getStatusClass(
+                        order.status
+                      )}`}
+                    >
+                      {order.status || "Pending"}
+                    </span>
                   </div>
 
-                  <div className="col-md-6">
-                    <h6>📋 Order Details</h6>
+                  <div className="row order-information">
+                    <div className="col-md-6">
+                      <h6>👤 Customer Details</h6>
 
-                    <p>
-                      <strong>Total:</strong>{" "}
-                      ₹{Number(order.total_amount || 0).toLocaleString("en-IN")}
-                    </p>
+                      <p>
+                        <strong>Name:</strong>{" "}
+                        {order.account_deleted ? (
+                          <span className="text-danger fw-semibold">
+                            Account Deleted
+                          </span>
+                        ) : (
+                          order.customer_name || "N/A"
+                        )}
+                      </p>
 
-                    <p>
-                      <strong>Date:</strong>{" "}
-                      {order.order_date || "N/A"}
-                    </p>
+                      <p>
+                        <strong>Email:</strong>{" "}
+                        {order.account_deleted
+                          ? "N/A"
+                          : order.customer_email || "N/A"}
+                      </p>
+
+                      <p>
+                        <strong>Phone:</strong>{" "}
+                        {order.account_deleted
+                          ? "N/A"
+                          : order.customer_phone || "N/A"}
+                      </p>
+
+                      <p>
+                        <strong>Address:</strong>{" "}
+                        {order.delivery_address || "N/A"}
+                      </p>
+
+                      {order.account_deleted && (
+                        <span className="badge bg-secondary">
+                          Previous customer account deleted
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="col-md-6">
+                      <h6>📋 Order Details</h6>
+
+                      <p>
+                        <strong>Total:</strong>{" "}
+                        ₹{Number(order.total_amount || 0).toLocaleString("en-IN")}
+                      </p>
+
+                      <p>
+                        <strong>Date:</strong>{" "}
+                        {order.created_at
+                          ? new Date(order.created_at).toLocaleString("en-IN")
+                          : "N/A"}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <hr />
+                  <hr />
 
-                <h6>🍔 Ordered Items</h6>
+                  <h6>🍔 Ordered Items</h6>
 
-                {Array.isArray(order.items) &&
-                order.items.length > 0 ? (
-                  <ul className="list-group mb-3">
-                    {order.items.map((item, index) => (
-                      <li
-                        key={item.id || index}
-                        className="list-group-item d-flex justify-content-between align-items-center"
+                  {Array.isArray(order.items) &&
+                  order.items.length > 0 ? (
+                    <ul className="list-group order-items-list">
+                      {order.items.map((item, index) => (
+                        <li
+                          key={item.id || index}
+                          className="list-group-item d-flex justify-content-between align-items-center"
+                        >
+                          <span>
+                            {item.food_name || item.name || "Food Item"}
+                          </span>
+
+                          <span>
+                            Qty: {item.quantity || 1}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted">
+                      No item details available.
+                    </p>
+                  )}
+
+                  <div className="order-actions">
+                    <div className="order-status-control">
+                      <select
+                        className="form-select"
+                        value={order.status || "Pending"}
+                        onChange={(e) =>
+                          handleStatusUpdate(
+                            order,
+                            e.target.value
+                          )
+                        }
                       >
-                        <span>
-                          {item.food_name || item.name || "Food Item"}
-                        </span>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Preparing">Preparing</option>
+                        <option value="Out for Delivery">
+                          Out for Delivery
+                        </option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
+                    </div>
 
-                        <span>
-                          Qty: {item.quantity || 1}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-muted">
-                    No item details available.
-                  </p>
-                )}
-
-                <div className="row g-3 align-items-center">
-                  <div className="col-md-4">
-                    <select
-                      className="form-select"
-                      value={order.status || "Pending"}
-                      onChange={(e) =>
-                        handleStatusUpdate(
-                          order,
-                          e.target.value
-                        )
-                      }
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Preparing">Preparing</option>
-                      <option value="Out For Delivery">
-                        Out For Delivery
-                      </option>
-                      <option value="Delivered">Delivered</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
-                  </div>
-
-                  <div className="col-md-3">
-                    <button
-                      type="button"
-                      className="btn btn-danger w-100"
-                      onClick={() => handleDelete(order.id)}
-                    >
-                      Delete Order
-                    </button>
+                    <div className="order-delete-control">
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => handleDelete(order.id)}
+                      >
+                        Delete Order
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              ))}
+            </div>
           )}
         </div>
       </div>

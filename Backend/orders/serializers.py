@@ -37,6 +37,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'user',
+            'account_deleted',
             'customer_name',
             'customer_email',
             'customer_phone',
@@ -49,8 +50,8 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = [
             'id',
             'user',
+            'account_deleted',
             'total_amount',
-            'status',
             'created_at',
         ]
 
@@ -62,6 +63,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
         if request and request.user.is_authenticated:
             validated_data['user'] = request.user
+
             if not validated_data.get('customer_email'):
                 validated_data['customer_email'] = request.user.email
 

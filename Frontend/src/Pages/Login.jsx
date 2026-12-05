@@ -1,7 +1,8 @@
 
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
+
 import {
   FaEnvelope,
   FaLock,
@@ -19,6 +20,7 @@ import "../Styles/Login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -27,6 +29,24 @@ function Login() {
     email: "",
     password: "",
   });
+
+  // Show message when an account has been deleted
+  useEffect(() => {
+    if (location.state?.accountDeleted) {
+      Swal.fire({
+        icon: "warning",
+        title: "Account Deleted",
+        text: "Your account has been deleted by the administrator. You have been logged out.",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#ff6b35",
+      });
+
+      navigate("/login", {
+        replace: true,
+        state: {},
+      });
+    }
+  }, [location.state, navigate]);
 
   const handleChange = (e) => {
     setFormData((previous) => ({
@@ -42,7 +62,11 @@ function Login() {
     const password = formData.password;
 
     if (!email || !password.trim()) {
-      Swal.fire("Missing Information", "Please enter your email and password.", "warning");
+      Swal.fire(
+        "Missing Information",
+        "Please enter your email and password.",
+        "warning"
+      );
       return;
     }
 
@@ -62,8 +86,15 @@ function Login() {
         token: response.token,
       };
 
-      localStorage.setItem("user", JSON.stringify(user));
-      localStorage.setItem("token", response.token);
+      // Save authentication separately for this browser tab.
+      sessionStorage.setItem("user", JSON.stringify(user));
+      sessionStorage.setItem("token", response.token);
+
+      // Remove old shared authentication data.
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+
+      window.dispatchEvent(new Event("userUpdated"));
 
       await Swal.fire({
         icon: "success",
@@ -78,7 +109,6 @@ function Login() {
       } else {
         navigate("/dashboard");
       }
-
     } catch (error) {
       console.error("Login error:", error.response?.data || error);
 
@@ -98,7 +128,6 @@ function Login() {
         text: message,
         confirmButtonColor: "#ff6b35",
       });
-
     } finally {
       setLoading(false);
     }
@@ -113,7 +142,6 @@ function Login() {
           <div className="row justify-content-center align-items-center">
             <div className="col-md-8 col-lg-5">
               <div className="login-card">
-
                 <div className="login-icon">
                   <FaUtensils />
                 </div>
@@ -138,6 +166,7 @@ function Login() {
 
                     <div className="login-input-wrapper">
                       <FaEnvelope />
+
                       <input
                         id="login-email"
                         type="email"
@@ -157,6 +186,7 @@ function Login() {
 
                     <div className="login-input-wrapper">
                       <FaLock />
+
                       <input
                         id="login-password"
                         type={showPassword ? "text" : "password"}
@@ -171,7 +201,9 @@ function Login() {
                         type="button"
                         className="password-toggle"
                         onClick={() => setShowPassword(!showPassword)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
                       >
                         {showPassword ? <FaEyeSlash /> : <FaEye />}
                       </button>
@@ -207,7 +239,6 @@ function Login() {
                     Create Account
                   </Link>
                 </p>
-
               </div>
             </div>
           </div>

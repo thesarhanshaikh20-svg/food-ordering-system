@@ -1,7 +1,13 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
 
-// User Pages
 import Home from "./Pages/Home";
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
@@ -13,16 +19,67 @@ import PlaceOrder from "./Pages/PlaceOrder";
 import MyOrders from "./Pages/MyOrders";
 import Contact from "./Pages/Contact";
 
-// Admin Pages
 import AdminDashboard from "./Admin/AdminDashboard";
 import CategoryManagement from "./Admin/CategoryManagement";
 import FoodManagement from "./Admin/FoodManagement";
 import OrderManagement from "./Admin/OrderManagement";
 
-// Login Protection
+import ScrollToTop from "./Components/ScrollToTop";
+import API from "./Services/api";
+
+function getCurrentUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem("user") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function AccountDeletedHandler() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleAccountDeleted = () => {
+      navigate("/login", {
+        replace: true,
+        state: {
+          accountDeleted: true,
+        },
+      });
+    };
+
+    const checkAccountStatus = () => {
+      const token = sessionStorage.getItem("token");
+
+      if (!token) return;
+
+      API.get("users/profile/").catch(() => {
+        // The API response interceptor handles invalid sessions.
+      });
+    };
+
+    window.addEventListener("accountDeleted", handleAccountDeleted);
+
+    checkAccountStatus();
+
+    const interval = setInterval(checkAccountStatus, 5000);
+
+    return () => {
+      window.removeEventListener(
+        "accountDeleted",
+        handleAccountDeleted
+      );
+
+      clearInterval(interval);
+    };
+  }, [navigate]);
+
+  return null;
+}
+
 function ProtectedRoute({ children }) {
-  const user = JSON.parse(localStorage.getItem("user") || "null");
-  const token = localStorage.getItem("token");
+  const user = getCurrentUser();
+  const token = sessionStorage.getItem("token");
 
   if (!user || !token) {
     return <Navigate to="/login" replace />;
@@ -31,10 +88,9 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
-// Admin Protection
 function AdminRoute({ children }) {
-  const user = JSON.parse(localStorage.getItem("user") || "null");
-  const token = localStorage.getItem("token");
+  const user = getCurrentUser();
+  const token = sessionStorage.getItem("token");
 
   if (!user || !token) {
     return <Navigate to="/login" replace />;
@@ -50,17 +106,27 @@ function AdminRoute({ children }) {
 function App() {
   return (
     <BrowserRouter>
+      <AccountDeletedHandler />
+      <ScrollToTop />
+
       <Routes>
         {/* Public Routes */}
+
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/menu" element={<FoodMenu />} />
-        <Route path="/food-details" element={<FoodDetails />} />
+
+        <Route
+          path="/food-details/:id"
+          element={<FoodDetails />}
+        />
+
         <Route path="/cart" element={<Cart />} />
         <Route path="/contact" element={<Contact />} />
 
-        {/* Customer Routes */}
+        {/* User Routes */}
+
         <Route
           path="/dashboard"
           element={
@@ -89,6 +155,7 @@ function App() {
         />
 
         {/* Admin Routes */}
+
         <Route
           path="/admin"
           element={
@@ -125,8 +192,12 @@ function App() {
           }
         />
 
-        {/* Not Found */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Unknown Routes */}
+
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
       </Routes>
     </BrowserRouter>
   );

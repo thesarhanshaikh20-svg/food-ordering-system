@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import {
   FaChartPie,
@@ -37,19 +36,19 @@ function AdminSidebar() {
   return (
     <aside className="admin-sidebar">
       <div className="sidebar-header">
-        <div className="sidebar-brand-icon">🍔</div>
+        <div className="sidebar-brand-icon">
+          <img src="/logo.svg" alt="FoodHub Logo" />
+        </div>
 
-        <div>
+        <div className="sidebar-brand-text">
           <h3>FoodHub</h3>
           <span>ADMIN PANEL</span>
         </div>
       </div>
 
-      <div className="sidebar-section-label">
-        MAIN MENU
-      </div>
+      <div className="sidebar-section-label">MAIN MENU</div>
 
-      <nav>
+      <nav className="sidebar-navigation" aria-label="Admin navigation">
         <ul className="sidebar-menu">
           {menuItems.map((item) => (
             <li key={item.path}>
@@ -57,16 +56,12 @@ function AdminSidebar() {
                 to={item.path}
                 end={item.end}
                 className={({ isActive }) =>
-                  isActive
-                    ? "sidebar-link active"
-                    : "sidebar-link"
+                  isActive ? "sidebar-link active" : "sidebar-link"
                 }
               >
-                <span className="sidebar-link-icon">
-                  {item.icon}
-                </span>
+                <span className="sidebar-link-icon">{item.icon}</span>
 
-                <span>{item.label}</span>
+                <span className="sidebar-link-text">{item.label}</span>
 
                 <span className="sidebar-active-indicator" />
               </NavLink>

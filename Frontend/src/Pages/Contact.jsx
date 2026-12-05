@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Swal from "sweetalert2";
 
@@ -11,6 +10,7 @@ import {
   FaLinkedin,
   FaPaperPlane,
   FaClock,
+  FaChevronDown,
 } from "react-icons/fa";
 
 import Navbar from "../Components/Navbar";
@@ -19,6 +19,44 @@ import Footer from "../Components/Footer";
 import { sendContactMessage } from "../Services/api";
 
 import "../Styles/Contact.css";
+
+const faqData = [
+  {
+    question: "How can I place an order on FoodHub?",
+    answer:
+      "Browse our food menu, select your favourite food, add it to your cart, and proceed to checkout to place your order.",
+  },
+  {
+    question: "Do I need an account to order food?",
+    answer:
+      "Yes, you need to register or log in to your FoodHub account before placing an order.",
+  },
+  {
+    question: "How can I track my order?",
+    answer:
+      "You can visit the My Orders section after logging in to check your order details and current order status.",
+  },
+  {
+    question: "What do the different order statuses mean?",
+    answer:
+      "Pending means your order is waiting for confirmation. Confirmed means it has been accepted. Preparing means your food is being prepared. Out for Delivery means it is on the way. Delivered means your order has arrived.",
+  },
+  {
+    question: "Can I cancel or modify my order?",
+    answer:
+      "If you need to cancel or modify an order, please contact the FoodHub support team as soon as possible.",
+  },
+  {
+    question: "What should I do if I face a problem with my order?",
+    answer:
+      "You can contact us through the Contact Us form. Please provide your order details and explain the issue.",
+  },
+  {
+    question: "How can I contact FoodHub support?",
+    answer:
+      "You can reach us through the contact details displayed on this page or submit a message using our Contact Us form.",
+  },
+];
 
 function Contact() {
   const [formData, setFormData] = useState({
@@ -29,6 +67,7 @@ function Contact() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [activeFaq, setActiveFaq] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -123,6 +162,10 @@ function Contact() {
     }
   };
 
+  const toggleFaq = (index) => {
+    setActiveFaq(activeFaq === index ? null : index);
+  };
+
   return (
     <>
       <Navbar />
@@ -130,11 +173,13 @@ function Contact() {
       <section className="contact-hero">
         <div className="container text-center">
           <span className="contact-badge">GET IN TOUCH</span>
-          <h1>Contact <span>Us</span></h1>
+          <h1>
+            Contact <span>Us</span>
+          </h1>
 
           <p>
-            Have questions, feedback, or need support?
-            We would love to hear from you.
+            Have questions, feedback, or need support? We would love to hear
+            from you.
           </p>
         </div>
       </section>
@@ -142,7 +187,6 @@ function Contact() {
       <section className="contact-info-section">
         <div className="container">
           <div className="row g-4">
-
             <div className="col-lg-4 col-md-6">
               <div className="contact-card">
                 <div className="contact-icon-box">
@@ -172,7 +216,6 @@ function Contact() {
                 <p>Mogri, Anand, Gujarat, India</p>
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -180,21 +223,17 @@ function Contact() {
       <section className="contact-form-section">
         <div className="container">
           <div className="row align-items-center g-5">
-
             <div className="col-lg-5">
               <div className="contact-side-content">
-                <span className="contact-small-heading">
-                  CONTACT FOODHUB
-                </span>
+                <span className="contact-small-heading">CONTACT FOODHUB</span>
 
                 <h2>
                   Let's Start a <span>Conversation</span>
                 </h2>
 
                 <p>
-                  Your feedback matters to us. Send your
-                  questions or suggestions and help us
-                  improve your FoodHub experience.
+                  Your feedback matters to us. Send your questions or
+                  suggestions and help us improve your FoodHub experience.
                 </p>
 
                 <div className="contact-extra-info">
@@ -221,7 +260,6 @@ function Contact() {
 
                 <form onSubmit={handleSubmit}>
                   <div className="row">
-
                     <div className="col-md-6 mb-3">
                       <label>Your Name</label>
                       <input
@@ -287,12 +325,52 @@ function Contact() {
                         <FaPaperPlane />
                       </button>
                     </div>
-
                   </div>
                 </form>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
+      {/* FAQ Section */}
+      <section className="faq-section">
+        <div className="container">
+          <div className="faq-header text-center">
+            <span className="contact-small-heading">GOT QUESTIONS?</span>
+
+            <h2>
+              Frequently Asked <span>Questions</span>
+            </h2>
+
+            <p>Find answers to common questions about FoodHub.</p>
+          </div>
+
+          <div className="faq-container">
+            {faqData.map((faq, index) => (
+              <div
+                className={`faq-item ${activeFaq === index ? "active" : ""}`}
+                key={index}
+              >
+                <button
+                  type="button"
+                  className="faq-question"
+                  onClick={() => toggleFaq(index)}
+                  aria-expanded={activeFaq === index}
+                  aria-controls={`faq-answer-${index}`}
+                >
+                  <span>{faq.question}</span>
+
+                  <FaChevronDown className="faq-arrow" />
+                </button>
+
+                {activeFaq === index && (
+                  <div className="faq-answer" id={`faq-answer-${index}`}>
+                    <p>{faq.answer}</p>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -336,9 +414,10 @@ function Contact() {
       <section className="map-section">
         <iframe
           title="FoodHub Location - Anand"
-          src="https://maps.google.com/maps?q=Anand,Gujarat&t=&z=13&ie=UTF8&iwloc=&output=embed"
+          src="https://maps.google.com/maps?q=Anand,Gujarat&z=13&output=embed"
           loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
+          referrerPolicy="no-referrer"
+          allowFullScreen
         />
       </section>
 

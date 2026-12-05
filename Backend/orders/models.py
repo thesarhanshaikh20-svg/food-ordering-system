@@ -25,12 +25,13 @@ class Order(models.Model):
         related_name='orders'
     )
 
+    account_deleted = models.BooleanField(default=False)
+
     customer_name = models.CharField(max_length=150)
     customer_email = models.EmailField()
     customer_phone = models.CharField(max_length=15)
     delivery_address = models.TextField()
 
-    # Legacy fields retained to preserve existing orders
     food = models.ForeignKey(
         Food,
         on_delete=SET_NULL,

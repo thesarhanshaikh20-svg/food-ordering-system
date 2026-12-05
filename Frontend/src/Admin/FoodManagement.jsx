@@ -30,6 +30,7 @@ function FoodManagement() {
 
   const [foodName, setFoodName] = useState("");
   const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -70,6 +71,7 @@ function FoodManagement() {
   const resetForm = () => {
     setFoodName("");
     setCategory("");
+    setDescription("");
     setPrice("");
     setImageFile(null);
     setImagePreview("");
@@ -107,6 +109,7 @@ function FoodManagement() {
     e.preventDefault();
 
     const name = foodName.trim();
+    const foodDescription = description.trim();
     const numericPrice = Number(price);
 
     const selectedCategory = categories.find(
@@ -143,7 +146,11 @@ function FoodManagement() {
     const duplicate = foods.some(
       (item) =>
         item.name?.trim().toLowerCase() === name.toLowerCase() &&
-        String(item.category) === String(category) &&
+        String(
+          typeof item.category === "object"
+            ? item.category?.id
+            : item.category
+        ) === String(category) &&
         String(item.id) !== String(editId)
     );
 
@@ -160,7 +167,7 @@ function FoodManagement() {
 
     formData.append("name", name);
     formData.append("category", category);
-    formData.append("description", `${name} Description`);
+    formData.append("description", foodDescription);
     formData.append("price", numericPrice.toFixed(2));
     formData.append("is_available", "true");
 
@@ -212,7 +219,16 @@ function FoodManagement() {
 
   const editFoodItem = (food) => {
     setFoodName(food.name || "");
-    setCategory(String(food.category ?? ""));
+
+    setCategory(
+      String(
+        typeof food.category === "object"
+          ? food.category?.id
+          : food.category ?? ""
+      )
+    );
+
+    setDescription(food.description || "");
     setPrice(String(food.price ?? ""));
     setImageFile(null);
     setImagePreview(food.image || "");
@@ -267,8 +283,13 @@ function FoodManagement() {
   };
 
   const getCategoryName = (food) => {
+    const categoryId =
+      typeof food.category === "object"
+        ? food.category?.id
+        : food.category;
+
     const matchingCategory = categories.find(
-      (item) => String(item.id) === String(food.category)
+      (item) => String(item.id) === String(categoryId)
     );
 
     return matchingCategory?.name || "Uncategorized";
@@ -279,7 +300,8 @@ function FoodManagement() {
 
     return (
       String(food.name || "").toLowerCase().includes(searchText) ||
-      getCategoryName(food).toLowerCase().includes(searchText)
+      getCategoryName(food).toLowerCase().includes(searchText) ||
+      String(food.description || "").toLowerCase().includes(searchText)
     );
   });
 
@@ -409,6 +431,22 @@ function FoodManagement() {
                   />
                 </div>
 
+                <div className="col-12 mb-3">
+                  <label className="food-form-label">
+                    Food Description (Optional)
+                  </label>
+
+                  <textarea
+                    className="form-control food-form-control"
+                    placeholder="Describe your food item, ingredients, taste, etc."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={4}
+                    maxLength={1000}
+                    disabled={saving}
+                  />
+                </div>
+
                 {imagePreview && (
                   <div className="col-12 mb-3">
                     <label className="food-form-label">
@@ -472,7 +510,7 @@ function FoodManagement() {
               <input
                 type="text"
                 className="form-control food-search-input"
-                placeholder="Search by food or category..."
+                placeholder="Search by food, category or description..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -492,7 +530,7 @@ function FoodManagement() {
 
                 <p>
                   {search
-                    ? "Try searching with another food or category name."
+                    ? "Try searching with another food, category or description."
                     : "Add your first food item using the form above."}
                 </p>
               </div>
@@ -521,6 +559,12 @@ function FoodManagement() {
 
                       <div className="food-item-body">
                         <h5>{food.name}</h5>
+
+                        {food.description && (
+                          <p className="food-item-description">
+                            {food.description}
+                          </p>
+                        )}
 
                         <div className="food-item-price">
                           ₹{Number(food.price || 0).toFixed(2)}

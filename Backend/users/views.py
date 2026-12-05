@@ -5,7 +5,11 @@ from django.contrib.auth.models import User
 from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+    IsAdminUser
+)
 from rest_framework.authtoken.models import Token
 
 from .models import CustomerProfile
@@ -107,6 +111,20 @@ class LogoutAPIView(APIView):
         return Response({
             "success": True,
             "message": "Logout successful!"
+        })
+
+
+class AdminUserCountAPIView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        total_users = User.objects.filter(
+            is_staff=False,
+            is_superuser=False
+        ).count()
+
+        return Response({
+            "total_users": total_users
         })
 
 

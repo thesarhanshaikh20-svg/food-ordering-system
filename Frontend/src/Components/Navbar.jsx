@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
-  FaUtensils,
   FaShoppingCart,
   FaUserCircle,
   FaBars,
@@ -27,7 +26,9 @@ function Navbar() {
   useEffect(() => {
     const readUser = () => {
       try {
-        setUser(JSON.parse(localStorage.getItem("user") || "null"));
+        setUser(
+          JSON.parse(sessionStorage.getItem("user") || "null")
+        );
       } catch {
         setUser(null);
       }
@@ -54,12 +55,10 @@ function Navbar() {
     readUser();
     updateCartCount();
 
-    window.addEventListener("storage", readUser);
     window.addEventListener("cartUpdated", updateCartCount);
     window.addEventListener("userUpdated", readUser);
 
     return () => {
-      window.removeEventListener("storage", readUser);
       window.removeEventListener("cartUpdated", updateCartCount);
       window.removeEventListener("userUpdated", readUser);
     };
@@ -69,7 +68,9 @@ function Navbar() {
     setMenuOpen(false);
 
     try {
-      setUser(JSON.parse(localStorage.getItem("user") || "null"));
+      setUser(
+        JSON.parse(sessionStorage.getItem("user") || "null")
+      );
     } catch {
       setUser(null);
     }
@@ -80,9 +81,14 @@ function Navbar() {
   const closeMenu = () => setMenuOpen(false);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+
     setUser(null);
     closeMenu();
+
+    window.dispatchEvent(new Event("userUpdated"));
+
     navigate("/login");
   };
 
@@ -93,9 +99,12 @@ function Navbar() {
     <nav className="foodhub-navbar">
       <div className="container foodhub-nav-container">
         <Link to="/" className="foodhub-brand" onClick={closeMenu}>
-          <span className="foodhub-brand-icon">
-            <FaUtensils />
-          </span>
+          <img
+            src="/logo.svg"
+            alt="FoodHub Logo"
+            className="foodhub-brand-logo"
+          />
+
           <span>
             Food<span>Hub</span>
           </span>
@@ -117,7 +126,11 @@ function Navbar() {
               Home
             </Link>
 
-            <Link to="/menu" className={navLinkClass("/menu")} onClick={closeMenu}>
+            <Link
+              to="/menu"
+              className={navLinkClass("/menu")}
+              onClick={closeMenu}
+            >
               Menu
             </Link>
 
@@ -157,7 +170,9 @@ function Navbar() {
 
             <Link
               to="/cart"
-              className={`foodhub-cart-link ${isActive("/cart") ? "active" : ""}`}
+              className={`foodhub-cart-link ${
+                isActive("/cart") ? "active" : ""
+              }`}
               onClick={closeMenu}
             >
               <FaShoppingCart />
@@ -194,7 +209,7 @@ function Navbar() {
               <>
                 <div className="foodhub-user-info">
                   <FaUserCircle />
-                  <span>{user.name || "User"}</span>
+                  <span>{user.name || user.username || "User"}</span>
                 </div>
 
                 <button

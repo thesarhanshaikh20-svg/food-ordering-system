@@ -5,12 +5,27 @@ const API = axios.create({
   baseURL: "http://127.0.0.1:8000/api/",
 });
 
+// Request interceptor
 API.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
-    if (token) {
+    const publicEndpoints = [
+      "users/login/",
+      "users/register/",
+      "contact/",
+    ];
+
+    const isPublicEndpoint = publicEndpoints.some((endpoint) =>
+      config.url?.includes(endpoint)
+    );
+
+    if (isPublicEndpoint) {
+      delete config.headers.Authorization;
+    } else if (token) {
       config.headers.Authorization = `Token ${token}`;
+    } else {
+      delete config.headers.Authorization;
     }
 
     return config;
@@ -18,7 +33,25 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Authentication
+// Response interceptor
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const token = sessionStorage.getItem("token");
+
+    if (error.response?.status === 401 && token) {
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+
+      window.dispatchEvent(new Event("userUpdated"));
+      window.dispatchEvent(new Event("accountDeleted"));
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+// Authentication APIs
 export const loginUser = async (data) =>
   (await API.post("users/login/", data)).data;
 
@@ -26,9 +59,17 @@ export const registerUser = async (data) =>
   (await API.post("users/register/", data)).data;
 
 export const logoutUser = async (token) =>
-  (await API.post("users/logout/", {}, {
-    headers: { Authorization: `Token ${token}` },
-  })).data;
+  (await API.post(
+    "users/logout/",
+    {},
+    {
+      headers: { Authorization: `Token ${token}` },
+    }
+  )).data;
+
+// Admin APIs
+export const getAdminUserCount = async () =>
+  (await API.get("users/admin/count/")).data;
 
 // Food APIs
 export const getFoods = async () =>

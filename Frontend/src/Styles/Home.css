@@ -275,25 +275,65 @@
    BENEFITS
 ========================= */
 
+/* BENEFITS */
+
 .fh-benefits {
-  padding: 25px 0;
-  background: #241b16;
-  color: white;
+  padding: 90px 0;
+  background: #fff;
 }
 
-.fh-benefit {
+.fh-benefits-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.fh-benefits-header h2 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #222;
+  margin: 15px 0;
+}
+
+.fh-benefits-header p {
+  max-width: 700px;
+  margin: auto;
+  color: #666;
+}
+
+.fh-benefit-card {
+  background: white;
+  border-radius: 22px;
+  padding: 35px;
+  text-align: center;
+  height: 100%;
+  transition: .3s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+
+.fh-benefit-card:hover {
+  transform: translateY(-10px);
+}
+
+.fh-benefit-icon {
+  width: 80px;
+  height: 80px;
+  margin: auto auto 20px;
+  border-radius: 50%;
+  background: #fff0e9;
+  color: #ff6b35;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
+  font-size: 32px;
 }
 
-.fh-benefit svg {
-  color: #ffbd59;
-  font-size: 22px;
+.fh-benefit-card h4 {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.fh-benefit-card p {
+  color: #666;
 }
 
 /* =========================
@@ -605,23 +645,50 @@
    STATS
 ========================= */
 
+/* STATS SECTION */
+
 .fh-stats {
-  padding: 65px 0;
-  background: #241b16;
+  padding: 100px 0;
+  background: linear-gradient(
+    135deg,
+    #111827,
+    #1f2937
+  );
   color: white;
 }
 
-.fh-stats h2 {
-  margin-bottom: 10px;
-  color: #ffbd59;
-  font-size: 36px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
+.fh-stat-card {
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(8px);
+  padding: 35px 20px;
+  border-radius: 22px;
+  height: 100%;
+  transition: .3s ease;
 }
 
-.fh-stats p {
-  color: #d8c8b8;
-  font-size: 13px;
+.fh-stat-card:hover {
+  transform: translateY(-8px);
+}
+
+.fh-stat-card h2 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #ffb703;
+  margin-bottom: 10px;
+}
+
+.fh-stat-card p {
+  margin: 0;
+  color: #ddd;
+  font-size: 15px;
+}
+
+@media (max-width:768px){
+
+  .fh-stat-card h2{
+    font-size:2rem;
+  }
+
 }
 
 /* =========================
@@ -888,5 +955,52 @@
 
   .fh-hero-image {
     animation: none;
+  }
+}
+
+/* =========================
+   HERO IMAGE PERFORMANCE
+========================= */
+
+.fh-hero-visual {
+  contain: layout paint;
+}
+
+.fh-hero-image {
+  display: block;
+  flex-shrink: 0;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+/* Keep image dimensions stable while loading */
+.fh-hero-visual {
+  min-height: 440px;
+}
+
+.fh-hero-image {
+  aspect-ratio: 1 / 1;
+}
+
+/* Avoid unnecessary animation work */
+@media (prefers-reduced-motion: reduce) {
+  .fh-hero-image,
+  .fh-image-circle,
+  .fh-floating-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Mobile hero image optimization */
+@media (max-width: 576px) {
+  .fh-hero-visual {
+    min-height: 320px;
+  }
+
+  .fh-hero-image {
+    width: 280px;
+    height: 280px;
   }
 }

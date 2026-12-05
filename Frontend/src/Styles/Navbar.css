@@ -305,3 +305,19 @@
     width: 100%;
   }
 }
+.foodhub-brand-logo {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+.foodhub-brand-logo {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  background: transparent;
+  mix-blend-mode: normal;
+}

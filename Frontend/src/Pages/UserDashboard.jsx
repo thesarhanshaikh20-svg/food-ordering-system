@@ -22,7 +22,7 @@ function UserDashboard() {
   let orders = [];
 
   try {
-    user = JSON.parse(localStorage.getItem("user") || "null");
+    user = JSON.parse(sessionStorage.getItem("user") || "null");
   } catch (error) {
     console.error("Unable to load user:", error);
   }
@@ -91,7 +91,6 @@ function UserDashboard() {
 
           {/* Welcome Section */}
           <div className="user-dashboard-welcome">
-
             <div className="user-welcome-content">
               <span className="user-dashboard-label">
                 CUSTOMER DASHBOARD
@@ -116,12 +115,10 @@ function UserDashboard() {
             <div className="user-welcome-icon">
               <FaUtensils />
             </div>
-
           </div>
 
           {/* Statistics */}
           <div className="user-dashboard-section">
-
             <div className="user-section-heading">
               <div>
                 <span className="user-section-label">
@@ -132,7 +129,6 @@ function UserDashboard() {
             </div>
 
             <div className="row">
-
               <div className="col-md-4 mb-4">
                 <div className="user-stat-card user-stat-total">
                   <div className="user-stat-icon">
@@ -174,13 +170,11 @@ function UserDashboard() {
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
 
           {/* Quick Actions */}
           <div className="user-dashboard-section">
-
             <div className="user-section-heading">
               <div>
                 <span className="user-section-label">
@@ -191,7 +185,6 @@ function UserDashboard() {
             </div>
 
             <div className="row">
-
               <div className="col-md-4 mb-4">
                 <Link to="/menu" className="user-action-card">
                   <div className="user-action-icon action-orange">
@@ -236,13 +229,11 @@ function UserDashboard() {
                   <FaArrowRight className="user-action-arrow" />
                 </Link>
               </div>
-
             </div>
           </div>
 
           {/* Recent Orders */}
           <div className="user-recent-orders">
-
             <div className="user-recent-header">
               <div>
                 <span className="user-section-label">
@@ -322,7 +313,6 @@ function UserDashboard() {
                 </table>
               </div>
             )}
-
           </div>
 
           {/* Account Information */}

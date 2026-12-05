@@ -108,7 +108,7 @@ function PlaceOrder() {
       return;
     }
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     if (!token) {
       Swal.fire({
@@ -125,11 +125,16 @@ function PlaceOrder() {
     try {
       setLoading(true);
 
-      const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const savedUser = JSON.parse(
+        sessionStorage.getItem("user") || "{}"
+      );
+
       const customerEmail = savedUser.email;
 
       if (!customerEmail) {
-        throw new Error("Your account email was not found. Please login again.");
+        throw new Error(
+          "Your account email was not found. Please login again."
+        );
       }
 
       const orderData = {

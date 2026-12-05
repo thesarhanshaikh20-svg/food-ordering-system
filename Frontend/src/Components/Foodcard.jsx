@@ -43,8 +43,7 @@ function Foodcard({ food, onAddToCart }) {
 
         <div className="food-card-buttons">
           <Link
-            to="/food-details"
-            state={{ food }}
+            to={`/food-details/${food.id}`}
             className="food-card-details-btn"
           >
             Details
