@@ -1,7 +1,9 @@
+
 asgiref==3.13.0
 Django==6.1.3
 django-cors-headers==4.9.0
 djangorestframework==3.18.3
+gunicorn
 mysqlclient==2.3.2
 pillow==13.0.0
 python-decouple==3.8
