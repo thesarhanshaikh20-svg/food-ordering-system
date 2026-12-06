@@ -23,6 +23,7 @@ import AdminDashboard from "./Admin/AdminDashboard";
 import CategoryManagement from "./Admin/CategoryManagement";
 import FoodManagement from "./Admin/FoodManagement";
 import OrderManagement from "./Admin/OrderManagement";
+import CustomerManagement from "./Admin/CustomerManagement";
 
 import ScrollToTop from "./Components/ScrollToTop";
 import API from "./Services/api";
@@ -48,26 +49,44 @@ function AccountDeletedHandler() {
       });
     };
 
-    const checkAccountStatus = () => {
+    const handleSessionExpired = () => {
+      navigate("/login", {
+        replace: true,
+        state: {
+          sessionExpired: true,
+        },
+      });
+    };
+
+    const checkAccountStatus = async () => {
       const token = sessionStorage.getItem("token");
 
       if (!token) return;
 
-      API.get("users/profile/").catch(() => {
+      try {
+        await API.get("users/profile/");
+      } catch {
         // The API response interceptor handles invalid sessions.
-      });
+      }
     };
 
     window.addEventListener("accountDeleted", handleAccountDeleted);
+    window.addEventListener("sessionExpired", handleSessionExpired);
 
     checkAccountStatus();
 
-    const interval = setInterval(checkAccountStatus, 5000);
+    // Check the session every second.
+    const interval = setInterval(checkAccountStatus, 1000);
 
     return () => {
       window.removeEventListener(
         "accountDeleted",
         handleAccountDeleted
+      );
+
+      window.removeEventListener(
+        "sessionExpired",
+        handleSessionExpired
       );
 
       clearInterval(interval);
@@ -188,6 +207,15 @@ function App() {
           element={
             <AdminRoute>
               <OrderManagement />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/admin/customers"
+          element={
+            <AdminRoute>
+              <CustomerManagement />
             </AdminRoute>
           }
         />

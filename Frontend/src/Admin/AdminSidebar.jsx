@@ -1,9 +1,11 @@
+
 import { NavLink } from "react-router-dom";
 import {
   FaChartPie,
   FaLayerGroup,
   FaUtensils,
   FaShoppingBag,
+  FaUsers,
 } from "react-icons/fa";
 
 import "../Styles/AdminSidebar.css";
@@ -30,6 +32,11 @@ function AdminSidebar() {
       path: "/admin/orders",
       label: "Orders",
       icon: <FaShoppingBag />,
+    },
+    {
+      path: "/admin/customers",
+      label: "Customers",
+      icon: <FaUsers />,
     },
   ];
 

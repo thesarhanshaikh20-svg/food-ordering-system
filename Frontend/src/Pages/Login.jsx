@@ -31,20 +31,41 @@ function Login() {
   });
 
   useEffect(() => {
-    if (location.state?.accountDeleted) {
-      Swal.fire({
-        icon: "warning",
-        title: "Account Deleted",
-        text: "Your account has been deleted by the administrator. You have been logged out.",
-        confirmButtonText: "OK",
-        confirmButtonColor: "#ff6b35",
-      });
+    const showLoginMessage = async () => {
+      if (location.state?.accountDeleted) {
+        await Swal.fire({
+          icon: "warning",
+          title: "Account Deleted",
+          text: "Your account has been deleted by the administrator. You have been logged out.",
+          confirmButtonText: "OK",
+          confirmButtonColor: "#ff6b35",
+        });
 
-      navigate("/login", {
-        replace: true,
-        state: {},
-      });
-    }
+        navigate("/login", {
+          replace: true,
+          state: {},
+        });
+
+        return;
+      }
+
+      if (location.state?.sessionExpired) {
+        await Swal.fire({
+          icon: "info",
+          title: "Session Expired",
+          text: "Your account permissions have changed. Please log in again to continue.",
+          confirmButtonText: "Login Again",
+          confirmButtonColor: "#ff6b35",
+        });
+
+        navigate("/login", {
+          replace: true,
+          state: {},
+        });
+      }
+    };
+
+    showLoginMessage();
   }, [location.state, navigate]);
 
   const handleChange = (e) => {
@@ -101,12 +122,24 @@ function Login() {
         showConfirmButton: false,
       });
 
+      // Preserve the direct Order Now checkout after login.
+      const redirectTo = location.state?.redirectTo;
+      const directOrder = location.state?.directOrder;
+
       if (user.role === "admin") {
         navigate("/admin");
+      } else if (
+        redirectTo === "/place-order" &&
+        directOrder
+      ) {
+        navigate("/place-order", {
+          state: {
+            directOrder,
+          },
+        });
       } else {
         navigate("/");
       }
-
     } catch (error) {
       console.error("Login error:", error.response?.data || error);
 
@@ -126,7 +159,6 @@ function Login() {
         text: message,
         confirmButtonColor: "#ff6b35",
       });
-
     } finally {
       setLoading(false);
     }

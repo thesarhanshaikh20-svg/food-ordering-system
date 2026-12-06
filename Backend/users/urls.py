@@ -7,7 +7,9 @@ from .views import (
     RegisterAPIView,
     LoginAPIView,
     LogoutAPIView,
-    AdminUserCountAPIView
+    AdminUserCountAPIView,
+    AdminCustomerListAPIView,
+    AdminCustomerRoleAPIView
 )
 
 router = DefaultRouter()
@@ -22,6 +24,18 @@ urlpatterns = [
         'admin/count/',
         AdminUserCountAPIView.as_view(),
         name='admin-user-count'
+    ),
+
+    path(
+        'admin/customers/',
+        AdminCustomerListAPIView.as_view(),
+        name='admin-customer-list'
+    ),
+
+    path(
+        'admin/customers/<int:user_id>/role/',
+        AdminCustomerRoleAPIView.as_view(),
+        name='admin-customer-role'
     ),
 
     path('', include(router.urls)),

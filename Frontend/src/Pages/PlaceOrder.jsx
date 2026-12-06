@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
   FaUser,
@@ -22,10 +22,26 @@ import "../Styles/PlaceOrder.css";
 
 function PlaceOrder() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const directOrder = location.state?.directOrder || null;
+  const isDirectOrder = Boolean(directOrder);
 
   const [cartItems] = useState(() => {
+    if (directOrder) {
+      return [
+        {
+          ...directOrder,
+          quantity: Number(directOrder.quantity) || 1,
+        },
+      ];
+    }
+
     try {
-      const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
+      const savedCart = JSON.parse(
+        localStorage.getItem("cart") || "[]"
+      );
+
       return Array.isArray(savedCart) ? savedCart : [];
     } catch {
       return [];
@@ -42,13 +58,15 @@ function PlaceOrder() {
   });
 
   const totalItems = cartItems.reduce(
-    (total, item) => total + (Number(item.quantity) || 1),
+    (total, item) =>
+      total + (Number(item.quantity) || 1),
     0
   );
 
   const totalAmount = cartItems.reduce(
     (total, item) =>
-      total + Number(item.price) * (Number(item.quantity) || 1),
+      total +
+      Number(item.price) * (Number(item.quantity) || 1),
     0
   );
 
@@ -118,7 +136,12 @@ function PlaceOrder() {
         confirmButtonColor: "#ff6b35",
       });
 
-      navigate("/login");
+      navigate("/login", {
+        state: {
+          redirectTo: "/place-order",
+          directOrder,
+        },
+      });
       return;
     }
 
@@ -150,8 +173,12 @@ function PlaceOrder() {
 
       const response = await createOrder(orderData);
 
-      localStorage.removeItem("cart");
-      window.dispatchEvent(new Event("cartUpdated"));
+      // Clear the cart only for normal cart checkout.
+      // Direct Order Now must preserve the existing cart.
+      if (!isDirectOrder) {
+        localStorage.removeItem("cart");
+        window.dispatchEvent(new Event("cartUpdated"));
+      }
 
       const finalAmount = Number(response.total_amount);
 
@@ -367,7 +394,7 @@ function PlaceOrder() {
                 <div className="order-card order-summary-card">
                   <h4 className="mb-4">
                     <FaShoppingBag className="me-2 text-warning" />
-                    Order Summary
+                    {isDirectOrder ? "Order Summary" : "Cart Summary"}
                   </h4>
 
                   <div className="order-items-list">

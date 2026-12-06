@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import {
   FaStar,
   FaShoppingCart,
+  FaShoppingBag,
   FaMinus,
   FaPlus,
   FaArrowLeft,
@@ -157,9 +158,7 @@ function FoodDetails() {
         JSON.stringify(cart)
       );
 
-      window.dispatchEvent(
-        new Event("cartUpdated")
-      );
+      window.dispatchEvent(new Event("cartUpdated"));
 
       Swal.fire({
         icon: "success",
@@ -174,6 +173,32 @@ function FoodDetails() {
         icon: "error",
         title: "Something went wrong",
         text: "Unable to add product to cart.",
+      });
+    }
+  };
+
+  const handleOrderNow = () => {
+    if (!food) return;
+
+    const directOrder = {
+      ...food,
+      quantity,
+    };
+
+    const token = sessionStorage.getItem("token");
+
+    if (token) {
+      navigate("/place-order", {
+        state: {
+          directOrder,
+        },
+      });
+    } else {
+      navigate("/login", {
+        state: {
+          redirectTo: "/place-order",
+          directOrder,
+        },
       });
     }
   };
@@ -290,14 +315,25 @@ function FoodDetails() {
                   Total: ₹{food.price * quantity}
                 </div>
 
-                <button
-                  type="button"
-                  className="add-cart-btn"
-                  onClick={addToCart}
-                >
-                  <FaShoppingCart className="me-2" />
-                  Add To Cart
-                </button>
+                <div className="d-flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    className="add-cart-btn"
+                    onClick={addToCart}
+                  >
+                    <FaShoppingCart className="me-2" />
+                    Add To Cart
+                  </button>
+
+                  <button
+                    type="button"
+                    className="add-cart-btn"
+                    onClick={handleOrderNow}
+                  >
+                    <FaShoppingBag className="me-2" />
+                    Order Now
+                  </button>
+                </div>
 
               </div>
 

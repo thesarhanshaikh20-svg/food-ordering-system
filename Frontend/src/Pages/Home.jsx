@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -53,7 +52,7 @@ const getCategoryIcon = (name = "") => {
   const categoryName = name.toLowerCase();
 
   const matchedKey = Object.keys(categoryIcons).find(
-    (key) => key !== "default" && categoryName.includes(key)
+    (key) => key !== "default" && categoryName.includes(key),
   );
 
   return categoryIcons[matchedKey] || categoryIcons.default;
@@ -90,9 +89,7 @@ const getImageUrl = (image) => {
     return image;
   }
 
-  return `http://127.0.0.1:8000${
-    image.startsWith("/") ? image : `/${image}`
-  }`;
+  return `http://127.0.0.1:8000${image.startsWith("/") ? image : `/${image}`}`;
 };
 
 // =========================
@@ -121,10 +118,7 @@ function AnimatedCounter({ end, suffix = "+" }) {
         const startTime = performance.now();
 
         const animate = (currentTime) => {
-          const progress = Math.min(
-            (currentTime - startTime) / duration,
-            1
-          );
+          const progress = Math.min((currentTime - startTime) / duration, 1);
 
           const easedProgress = 1 - Math.pow(1 - progress, 3);
 
@@ -138,7 +132,7 @@ function AnimatedCounter({ end, suffix = "+" }) {
         animationFrame = requestAnimationFrame(animate);
         observer.disconnect();
       },
-      { threshold: 0.3 }
+      { threshold: 0.3 },
     );
 
     observer.observe(element);
@@ -195,11 +189,11 @@ function Home() {
           .sort(
             (a, b) =>
               new Date(b.created_at || 0).getTime() -
-              new Date(a.created_at || 0).getTime()
+              new Date(a.created_at || 0).getTime(),
           );
 
         const activeCategories = categoryList.filter(
-          (category) => category.is_active === true
+          (category) => category.is_active === true,
         );
 
         setFoods(availableFoods);
@@ -262,9 +256,7 @@ function Home() {
   const getCategoryFoodCount = (categoryId) => {
     return foods.filter((food) => {
       const foodCategory =
-        typeof food.category === "object"
-          ? food.category?.id
-          : food.category;
+        typeof food.category === "object" ? food.category?.id : food.category;
 
       return Number(foodCategory) === Number(categoryId);
     }).length;
@@ -298,9 +290,9 @@ function Home() {
                 </h1>
 
                 <p>
-                  Enjoy your favourite meals made with fresh ingredients.
-                  Order delicious food online and get it delivered right
-                  to your doorstep.
+                  Enjoy your favourite meals made with fresh ingredients. Order
+                  delicious food online and get it delivered right to your
+                  doorstep.
                 </p>
 
                 <div className="fh-hero-actions">
@@ -389,9 +381,7 @@ function Home() {
           <div className="fh-benefits-header">
             <span className="fh-label">OUR BENEFITS</span>
             <h2>Why FoodHub?</h2>
-            <p>
-              We make food ordering simple, convenient and enjoyable.
-            </p>
+            <p>We make food ordering simple, convenient and enjoyable.</p>
           </div>
 
           <div className="row g-4">
@@ -402,8 +392,8 @@ function Home() {
                 </div>
                 <h4>Fresh Ingredients</h4>
                 <p>
-                  We focus on fresh ingredients and delicious meals
-                  prepared with care.
+                  We focus on fresh ingredients and delicious meals prepared
+                  with care.
                 </p>
               </div>
             </div>
@@ -415,8 +405,8 @@ function Home() {
                 </div>
                 <h4>Fast Delivery</h4>
                 <p>
-                  Get your favourite food delivered conveniently to
-                  your doorstep.
+                  Get your favourite food delivered conveniently to your
+                  doorstep.
                 </p>
               </div>
             </div>
@@ -428,8 +418,8 @@ function Home() {
                 </div>
                 <h4>Quality Service</h4>
                 <p>
-                  Your satisfaction matters. We aim to provide a smooth
-                  ordering experience.
+                  Your satisfaction matters. We aim to provide a smooth ordering
+                  experience.
                 </p>
               </div>
             </div>
@@ -473,9 +463,7 @@ function Home() {
 
                     <h4>{category.name}</h4>
 
-                    <small>
-                      {getCategoryFoodCount(category.id)} Items
-                    </small>
+                    <small>{getCategoryFoodCount(category.id)} Items</small>
                   </Link>
                 </div>
               ))
@@ -543,9 +531,7 @@ function Home() {
                           />
                         )}
 
-                        <span className="fh-food-tag">
-                          Popular
-                        </span>
+                        <span className="fh-food-tag">Popular</span>
 
                         <span className="fh-food-rating">
                           <FaStar /> 4.8
@@ -556,16 +542,14 @@ function Home() {
                         <h4>{food.name}</h4>
 
                         <p>
-                          {food.description || "Delicious food made fresh for you."}
+                          {food.description ||
+                            "Delicious food made fresh for you."}
                         </p>
 
                         <div className="fh-food-bottom">
                           <strong>₹{Number(food.price).toFixed(2)}</strong>
 
-                          <Link
-                            to={`/food/${food.id}`}
-                            className="fh-add-btn"
-                          >
+                          <Link to={`/food/${food.id}`} className="fh-add-btn">
                             <FaShoppingCart /> View
                           </Link>
                         </div>
@@ -593,13 +577,9 @@ function Home() {
             <div>
               <span className="fh-label">FOODHUB SPECIAL</span>
 
-              <h2>
-                Good Food Makes Every Moment Better!
-              </h2>
+              <h2>Good Food Makes Every Moment Better!</h2>
 
-              <p>
-                Explore our menu and discover your next favourite meal.
-              </p>
+              <p>Explore our menu and discover your next favourite meal.</p>
 
               <Link to="/menu" className="fh-primary-btn">
                 Order Your Food <FaArrowRight />
@@ -621,8 +601,7 @@ function Home() {
             <span className="fh-label">THE FOODHUB EXPERIENCE</span>
             <h2>Made For Food Lovers</h2>
             <p>
-              Everything you need for a convenient food ordering
-              experience.
+              Everything you need for a convenient food ordering experience.
             </p>
           </div>
 
@@ -631,9 +610,7 @@ function Home() {
               <div className="fh-feature">
                 <div className="fh-feature-icon">🍽️</div>
                 <h4>Wide Food Choices</h4>
-                <p>
-                  Explore different dishes and find your favourites.
-                </p>
+                <p>Explore different dishes and find your favourites.</p>
               </div>
             </div>
 
@@ -643,9 +620,7 @@ function Home() {
                   <FaClock />
                 </div>
                 <h4>Easy Ordering</h4>
-                <p>
-                  Place your food orders in just a few simple steps.
-                </p>
+                <p>Place your food orders in just a few simple steps.</p>
               </div>
             </div>
 
@@ -655,9 +630,7 @@ function Home() {
                   <FaSmile />
                 </div>
                 <h4>Happy Customers</h4>
-                <p>
-                  We work to make every food experience enjoyable.
-                </p>
+                <p>We work to make every food experience enjoyable.</p>
               </div>
             </div>
 
@@ -667,9 +640,7 @@ function Home() {
                   <FaAward />
                 </div>
                 <h4>Quality Food</h4>
-                <p>
-                  Enjoy tasty meals with attention to quality.
-                </p>
+                <p>Enjoy tasty meals with attention to quality.</p>
               </div>
             </div>
           </div>
@@ -728,34 +699,16 @@ function Home() {
 
           <h2>Ready To Taste Something Amazing?</h2>
 
-          <p>
-            Explore our menu, choose your favourite food and order today.
-          </p>
+          <p>Explore our menu, choose your favourite food and order today.</p>
 
           <Link to="/menu" className="fh-primary-btn">
             Explore Food Menu <FaArrowRight />
           </Link>
         </div>
       </section>
-
-      {/* =========================
-          DEVELOPER CREDIT
-      ========================= */}
-
-      <div className="fh-developer-credit">
-        <p>
-          Made with <FaHeart /> by <strong>Sarhan</strong>
-        </p>
-
-        <span>
-          © {new Date().getFullYear()} FoodHub. All Rights Reserved.
-        </span>
-      </div>
-
       <Footer />
     </div>
   );
 }
 
 export default Home;
-  
