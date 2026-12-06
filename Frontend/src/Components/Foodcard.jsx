@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { FaShoppingCart, FaStar } from "react-icons/fa";
 
-import "../Styles/Foodcard.css";
+import "../Styles/FoodCard.css";
 
 function Foodcard({ food, onAddToCart }) {
   if (!food) return null;
