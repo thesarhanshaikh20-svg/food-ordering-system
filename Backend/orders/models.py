@@ -27,6 +27,14 @@ class Order(models.Model):
 
     account_deleted = models.BooleanField(default=False)
 
+    # Archive information
+    is_archived = models.BooleanField(default=False)
+
+    archived_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
     customer_name = models.CharField(max_length=150)
     customer_email = models.EmailField()
     customer_phone = models.CharField(max_length=15)

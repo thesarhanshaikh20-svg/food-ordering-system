@@ -31,3 +31,15 @@ Frontend/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# Python testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django uploads
+media/
+
+# Environment files
+*.envgit status

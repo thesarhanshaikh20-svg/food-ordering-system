@@ -7,14 +7,18 @@ import AdminSidebar from "./AdminSidebar";
 
 import {
   getOrders,
+  getArchivedOrders,
   updateOrder,
-  deleteOrder,
+  archiveOrder,
+  restoreOrder,
 } from "../Services/api";
 
 import "../Styles/OrderManagement.css";
 
 function OrderManagement() {
   const [orders, setOrders] = useState([]);
+  const [archivedOrders, setArchivedOrders] = useState([]);
+  const [activeTab, setActiveTab] = useState("active");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -46,9 +50,52 @@ function OrderManagement() {
     }
   };
 
+  const loadArchivedOrders = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await getArchivedOrders();
+
+      const data = Array.isArray(response)
+        ? response
+        : response?.results || [];
+
+      setArchivedOrders(data);
+    } catch (err) {
+      console.error("Archived orders loading error:", err);
+
+      setArchivedOrders([]);
+      setError(
+        "Unable to load archived orders. Please check the backend."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadCurrentOrders = () => {
+    if (activeTab === "active") {
+      loadOrders();
+    } else {
+      loadArchivedOrders();
+    }
+  };
+
   useEffect(() => {
     loadOrders();
   }, []);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSearch("");
+
+    if (tab === "active") {
+      loadOrders();
+    } else {
+      loadArchivedOrders();
+    }
+  };
 
   const getStatusClass = (status) => {
     switch (status) {
@@ -104,24 +151,24 @@ function OrderManagement() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleArchive = async (order) => {
     const result = await Swal.fire({
-      title: "Delete Order?",
-      text: "This action cannot be undone.",
+      title: "Archive Order?",
+      text: `Order #${order.id} will be moved to Archived Orders. It will not be permanently deleted.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc3545",
-      confirmButtonText: "Yes, Delete",
+      confirmButtonText: "Yes, Archive",
       cancelButtonText: "Cancel",
     });
 
     if (!result.isConfirmed) return;
 
     try {
-      await deleteOrder(id);
+      await archiveOrder(order.id);
 
       const updatedOrders = orders.filter(
-        (order) => String(order.id) !== String(id)
+        (item) => String(item.id) !== String(order.id)
       );
 
       setOrders(updatedOrders);
@@ -135,25 +182,71 @@ function OrderManagement() {
 
       Swal.fire({
         icon: "success",
-        title: "Order Deleted",
-        timer: 1300,
+        title: "Order Archived",
+        text: `Order #${order.id} is safely archived.`,
+        timer: 1500,
         showConfirmButton: false,
       });
     } catch (err) {
-      console.error("Delete order error:", err);
+      console.error("Archive order error:", err);
 
       Swal.fire({
         icon: "error",
-        title: "Delete Failed",
-        text: "Unable to delete order. Please check the backend.",
+        title: "Archive Failed",
+        text: "Unable to archive order. Please check the backend.",
       });
     }
   };
 
+  const handleRestore = async (order) => {
+    const result = await Swal.fire({
+      title: "Restore Order?",
+      text: `Order #${order.id} will be moved back to Active Orders.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#198754",
+      confirmButtonText: "Yes, Restore",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      await restoreOrder(order.id);
+
+      setArchivedOrders((previousOrders) =>
+        previousOrders.filter(
+          (item) => String(item.id) !== String(order.id)
+        )
+      );
+
+      window.dispatchEvent(new Event("adminDataUpdated"));
+
+      Swal.fire({
+        icon: "success",
+        title: "Order Restored",
+        text: `Order #${order.id} is back in Active Orders.`,
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } catch (err) {
+      console.error("Restore order error:", err);
+
+      Swal.fire({
+        icon: "error",
+        title: "Restore Failed",
+        text: "Unable to restore order. Please check the backend.",
+      });
+    }
+  };
+
+  const displayedOrders =
+    activeTab === "active" ? orders : archivedOrders;
+
   const filteredOrders = useMemo(() => {
     const searchText = search.toLowerCase().trim();
 
-    return orders.filter((order) => {
+    return displayedOrders.filter((order) => {
       const customerName = order.account_deleted
         ? "account deleted"
         : String(order.customer_name || "").toLowerCase();
@@ -165,7 +258,7 @@ function OrderManagement() {
         orderId.includes(searchText)
       );
     });
-  }, [orders, search]);
+  }, [displayedOrders, search]);
 
   const totalRevenue = orders
     .filter((order) => order.status !== "Cancelled")
@@ -205,41 +298,69 @@ function OrderManagement() {
             <button
               type="button"
               className="btn btn-dark"
-              onClick={loadOrders}
+              onClick={loadCurrentOrders}
               disabled={loading}
             >
               {loading ? "Loading..." : "↻ Refresh Orders"}
             </button>
           </div>
 
-          <div className="row g-3 mb-4">
-            <div className="col-lg-3 col-sm-6">
-              <div className="order-stats-card">
-                <h2>{orders.length}</h2>
-                <p>Total Orders</p>
+          {activeTab === "active" && (
+            <div className="row g-3 mb-4">
+              <div className="col-lg-3 col-sm-6">
+                <div className="order-stats-card">
+                  <h2>{orders.length}</h2>
+                  <p>Total Orders</p>
+                </div>
               </div>
-            </div>
 
-            <div className="col-lg-3 col-sm-6">
-              <div className="order-stats-card">
-                <h2>{pendingOrders}</h2>
-                <p>Pending Orders</p>
+              <div className="col-lg-3 col-sm-6">
+                <div className="order-stats-card">
+                  <h2>{pendingOrders}</h2>
+                  <p>Pending Orders</p>
+                </div>
               </div>
-            </div>
 
-            <div className="col-lg-3 col-sm-6">
-              <div className="order-stats-card">
-                <h2>{deliveredOrders}</h2>
-                <p>Delivered Orders</p>
+              <div className="col-lg-3 col-sm-6">
+                <div className="order-stats-card">
+                  <h2>{deliveredOrders}</h2>
+                  <p>Delivered Orders</p>
+                </div>
               </div>
-            </div>
 
-            <div className="col-lg-3 col-sm-6">
-              <div className="order-stats-card">
-                <h2>₹{totalRevenue.toLocaleString("en-IN")}</h2>
-                <p>Order Value</p>
+              <div className="col-lg-3 col-sm-6">
+                <div className="order-stats-card">
+                  <h2>₹{totalRevenue.toLocaleString("en-IN")}</h2>
+                  <p>Order Value</p>
+                </div>
               </div>
             </div>
+          )}
+
+          <div className="d-flex flex-wrap gap-2 mb-3">
+            <button
+              type="button"
+              className={`btn ${
+                activeTab === "active"
+                  ? "btn-dark"
+                  : "btn-outline-dark"
+              }`}
+              onClick={() => handleTabChange("active")}
+            >
+              📦 Active Orders ({orders.length})
+            </button>
+
+            <button
+              type="button"
+              className={`btn ${
+                activeTab === "archived"
+                  ? "btn-dark"
+                  : "btn-outline-dark"
+              }`}
+              onClick={() => handleTabChange("archived")}
+            >
+              🗄️ Archived Orders ({archivedOrders.length})
+            </button>
           </div>
 
           <div className="search-box-card">
@@ -264,18 +385,24 @@ function OrderManagement() {
 
               <button
                 className="btn btn-warning"
-                onClick={loadOrders}
+                onClick={loadCurrentOrders}
               >
                 Try Again
               </button>
             </div>
           ) : filteredOrders.length === 0 ? (
             <div className="empty-orders">
-              <h3>📦 No Orders Found</h3>
+              <h3>
+                {activeTab === "archived"
+                  ? "🗄️ No Archived Orders"
+                  : "📦 No Orders Found"}
+              </h3>
 
               <p>
                 {search
                   ? "Try another customer name or order ID."
+                  : activeTab === "archived"
+                  ? "Archived orders will appear here."
                   : "Customer orders will appear here."}
               </p>
             </div>
@@ -289,13 +416,21 @@ function OrderManagement() {
                   <div className="order-header">
                     <h4>Order #{order.id}</h4>
 
-                    <span
-                      className={`badge bg-${getStatusClass(
-                        order.status
-                      )}`}
-                    >
-                      {order.status || "Pending"}
-                    </span>
+                    <div className="d-flex flex-wrap gap-2">
+                      {activeTab === "archived" && (
+                        <span className="badge bg-secondary">
+                          Archived
+                        </span>
+                      )}
+
+                      <span
+                        className={`badge bg-${getStatusClass(
+                          order.status
+                        )}`}
+                      >
+                        {order.status || "Pending"}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="row order-information">
@@ -353,6 +488,13 @@ function OrderManagement() {
                           ? new Date(order.created_at).toLocaleString("en-IN")
                           : "N/A"}
                       </p>
+
+                      {order.archived_at && (
+                        <p>
+                          <strong>Archived On:</strong>{" "}
+                          {new Date(order.archived_at).toLocaleString("en-IN")}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -385,37 +527,51 @@ function OrderManagement() {
                   )}
 
                   <div className="order-actions">
-                    <div className="order-status-control">
-                      <select
-                        className="form-select"
-                        value={order.status || "Pending"}
-                        onChange={(e) =>
-                          handleStatusUpdate(
-                            order,
-                            e.target.value
-                          )
-                        }
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Confirmed">Confirmed</option>
-                        <option value="Preparing">Preparing</option>
-                        <option value="Out for Delivery">
-                          Out for Delivery
-                        </option>
-                        <option value="Delivered">Delivered</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                    </div>
+                    {activeTab === "active" ? (
+                      <>
+                        <div className="order-status-control">
+                          <select
+                            className="form-select"
+                            value={order.status || "Pending"}
+                            onChange={(e) =>
+                              handleStatusUpdate(
+                                order,
+                                e.target.value
+                              )
+                            }
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Preparing">Preparing</option>
+                            <option value="Out for Delivery">
+                              Out for Delivery
+                            </option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                        </div>
 
-                    <div className="order-delete-control">
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => handleDelete(order.id)}
-                      >
-                        Delete Order
-                      </button>
-                    </div>
+                        <div className="order-delete-control">
+                          <button
+                            type="button"
+                            className="btn btn-warning"
+                            onClick={() => handleArchive(order)}
+                          >
+                            🗄️ Archive Order
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="order-delete-control">
+                        <button
+                          type="button"
+                          className="btn btn-success"
+                          onClick={() => handleRestore(order)}
+                        >
+                          ↩ Restore Order
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

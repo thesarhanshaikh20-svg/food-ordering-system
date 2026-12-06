@@ -30,7 +30,6 @@ function Login() {
     password: "",
   });
 
-  // Show message when an account has been deleted
   useEffect(() => {
     if (location.state?.accountDeleted) {
       Swal.fire({
@@ -86,11 +85,9 @@ function Login() {
         token: response.token,
       };
 
-      // Save authentication separately for this browser tab.
       sessionStorage.setItem("user", JSON.stringify(user));
       sessionStorage.setItem("token", response.token);
 
-      // Remove old shared authentication data.
       localStorage.removeItem("user");
       localStorage.removeItem("token");
 
@@ -107,8 +104,9 @@ function Login() {
       if (user.role === "admin") {
         navigate("/admin");
       } else {
-        navigate("/dashboard");
+        navigate("/");
       }
+
     } catch (error) {
       console.error("Login error:", error.response?.data || error);
 
@@ -128,6 +126,7 @@ function Login() {
         text: message,
         confirmButtonColor: "#ff6b35",
       });
+
     } finally {
       setLoading(false);
     }

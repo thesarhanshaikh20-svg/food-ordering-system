@@ -107,6 +107,18 @@ export const getOrders = async () =>
 export const updateOrder = async (id, data) =>
   (await API.patch(`orders/${id}/`, data)).data;
 
+// Archive and restore APIs
+export const getArchivedOrders = async () =>
+  (await API.get("orders/archived/")).data;
+
+export const archiveOrder = async (id) =>
+  (await API.post(`orders/${id}/archive/`)).data;
+
+export const restoreOrder = async (id) =>
+  (await API.post(`orders/${id}/restore/`)).data;
+
+// Existing DELETE API retained for compatibility.
+// Backend now archives orders instead of permanently deleting them.
 export const deleteOrder = async (id) =>
   (await API.delete(`orders/${id}/`)).data;
 

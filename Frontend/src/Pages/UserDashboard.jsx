@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaBox,
@@ -14,34 +15,53 @@ import {
 
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
+import { getOrders } from "../Services/api";
 
 import "../Styles/UserDashboard.css";
 
 function UserDashboard() {
-  let user = null;
-  let orders = [];
+  const [user, setUser] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  try {
-    user = JSON.parse(sessionStorage.getItem("user") || "null");
-  } catch (error) {
-    console.error("Unable to load user:", error);
-  }
+  useEffect(() => {
+    try {
+      const savedUser = JSON.parse(
+        sessionStorage.getItem("user") || "null"
+      );
 
-  try {
-    const savedOrders = JSON.parse(
-      localStorage.getItem("orders") || "[]"
-    );
+      setUser(savedUser);
+    } catch (error) {
+      console.error("Unable to load user:", error);
+    }
 
-    orders = Array.isArray(savedOrders) ? savedOrders : [];
-  } catch (error) {
-    console.error("Unable to load orders:", error);
-  }
+    const fetchMyOrders = async () => {
+      try {
+        const response = await getOrders();
+
+        const orderList = Array.isArray(response)
+          ? response
+          : Array.isArray(response?.results)
+          ? response.results
+          : [];
+
+        setOrders(orderList);
+      } catch (error) {
+        console.error("Unable to load your orders:", error);
+        setOrders([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMyOrders();
+  }, []);
 
   const totalOrders = orders.length;
 
   const pendingOrders = orders.filter(
     (order) =>
-      String(order.status || "Pending").toLowerCase() === "pending"
+      String(order.status || "").toLowerCase() === "pending"
   ).length;
 
   const deliveredOrders = orders.filter(
@@ -49,15 +69,27 @@ function UserDashboard() {
       String(order.status || "").toLowerCase() === "delivered"
   ).length;
 
-  const recentOrders = [...orders].reverse().slice(0, 5);
+  const recentOrders = [...orders]
+    .sort(
+      (a, b) =>
+        new Date(b.created_at || b.order_date || b.date).getTime() -
+        new Date(a.created_at || a.order_date || a.date).getTime()
+    )
+    .slice(0, 5);
 
   const getStatusClass = (status) => {
     const value = String(status || "Pending").toLowerCase();
 
     if (value === "delivered") return "user-status-delivered";
     if (value === "cancelled") return "user-status-cancelled";
-    if (value === "processing") return "user-status-processing";
-    if (value === "shipped") return "user-status-shipped";
+
+    if (
+      value === "confirmed" ||
+      value === "preparing" ||
+      value === "out for delivery"
+    ) {
+      return "user-status-processing";
+    }
 
     return "user-status-pending";
   };
@@ -68,7 +100,7 @@ function UserDashboard() {
     const parsedDate = new Date(date);
 
     if (Number.isNaN(parsedDate.getTime())) {
-      return date;
+      return "N/A";
     }
 
     return parsedDate.toLocaleDateString("en-IN", {
@@ -97,7 +129,7 @@ function UserDashboard() {
               </span>
 
               <h1>
-                Welcome Back, {user?.name || "Food Lover"}!
+                Welcome Back, {user?.name || user?.username || "Food Lover"}!
                 <span className="welcome-wave"> 👋</span>
               </h1>
 
@@ -137,7 +169,7 @@ function UserDashboard() {
 
                   <div>
                     <p>Total Orders</p>
-                    <h3>{totalOrders}</h3>
+                    <h3>{loading ? "..." : totalOrders}</h3>
                     <span>All your orders</span>
                   </div>
                 </div>
@@ -151,7 +183,7 @@ function UserDashboard() {
 
                   <div>
                     <p>Pending Orders</p>
-                    <h3>{pendingOrders}</h3>
+                    <h3>{loading ? "..." : pendingOrders}</h3>
                     <span>Waiting for delivery</span>
                   </div>
                 </div>
@@ -165,7 +197,7 @@ function UserDashboard() {
 
                   <div>
                     <p>Delivered Orders</p>
-                    <h3>{deliveredOrders}</h3>
+                    <h3>{loading ? "..." : deliveredOrders}</h3>
                     <span>Successfully delivered</span>
                   </div>
                 </div>
@@ -248,7 +280,11 @@ function UserDashboard() {
               </Link>
             </div>
 
-            {recentOrders.length === 0 ? (
+            {loading ? (
+              <div className="user-empty-orders">
+                <p>Loading your orders...</p>
+              </div>
+            ) : recentOrders.length === 0 ? (
               <div className="user-empty-orders">
                 <div className="empty-orders-icon">
                   <FaReceipt />
@@ -287,7 +323,9 @@ function UserDashboard() {
 
                         <td>
                           {formatDate(
-                            order.order_date || order.date
+                            order.created_at ||
+                            order.order_date ||
+                            order.date
                           )}
                         </td>
 
@@ -324,7 +362,7 @@ function UserDashboard() {
             <div className="account-info-content">
               <h4>Account Information</h4>
               <p>
-                {user?.name || "User"}
+                {user?.name || user?.username || "User"}
                 {user?.email ? ` · ${user.email}` : ""}
               </p>
             </div>
