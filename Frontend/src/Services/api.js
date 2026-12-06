@@ -1,7 +1,10 @@
+
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/",
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    "http://127.0.0.1:8000/api/",
 });
 
 // Request interceptor
@@ -12,7 +15,7 @@ API.interceptors.request.use(
     const publicEndpoints = ["users/login/", "users/register/", "contact/"];
 
     const isPublicEndpoint = publicEndpoints.some((endpoint) =>
-      config.url?.includes(endpoint),
+      config.url?.includes(endpoint)
     );
 
     if (isPublicEndpoint) {
@@ -25,7 +28,7 @@ API.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error),
+  (error) => Promise.reject(error)
 );
 
 // Response interceptor
@@ -39,13 +42,11 @@ API.interceptors.response.use(
       sessionStorage.removeItem("user");
 
       window.dispatchEvent(new Event("userUpdated"));
-
-      // Invalid/revoked session: do not treat it as account deletion.
       window.dispatchEvent(new Event("sessionExpired"));
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 // Authentication APIs
@@ -57,13 +58,9 @@ export const registerUser = async (data) =>
 
 export const logoutUser = async (token) =>
   (
-    await API.post(
-      "users/logout/",
-      {},
-      {
-        headers: { Authorization: `Token ${token}` },
-      },
-    )
+    await API.post("users/logout/", {}, {
+      headers: { Authorization: `Token ${token}` },
+    })
   ).data;
 
 // Admin APIs
@@ -74,11 +71,7 @@ export const getAdminCustomers = async () =>
   (await API.get("users/admin/customers/")).data;
 
 export const updateCustomerRole = async (id, role) =>
-  (
-    await API.patch(`users/admin/customers/${id}/role/`, {
-      role,
-    })
-  ).data;
+  (await API.patch(`users/admin/customers/${id}/role/`, { role })).data;
 
 // Food APIs
 export const getFoods = async () => (await API.get("foods/")).data;
@@ -88,10 +81,12 @@ export const createFood = async (data) => (await API.post("foods/", data)).data;
 export const updateFood = async (id, data) =>
   (await API.patch(`foods/${id}/`, data)).data;
 
-export const deleteFood = async (id) => (await API.delete(`foods/${id}/`)).data;
+export const deleteFood = async (id) =>
+  (await API.delete(`foods/${id}/`)).data;
 
 // Category APIs
-export const getCategories = async () => (await API.get("categories/")).data;
+export const getCategories = async () =>
+  (await API.get("categories/")).data;
 
 export const createCategory = async (data) =>
   (await API.post("categories/", data)).data;
@@ -121,8 +116,6 @@ export const archiveOrder = async (id) =>
 export const restoreOrder = async (id) =>
   (await API.post(`orders/${id}/restore/`)).data;
 
-// Existing DELETE API retained for compatibility.
-// Backend now archives orders instead of permanently deleting them.
 export const deleteOrder = async (id) =>
   (await API.delete(`orders/${id}/`)).data;
 
