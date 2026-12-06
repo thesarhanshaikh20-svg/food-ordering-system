@@ -84,6 +84,7 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "3307"),
         "OPTIONS": {
             "charset": "utf8mb4",
+            "ssl_mode": "REQUIRED",
         },
         "CONN_MAX_AGE": 60,
     }
