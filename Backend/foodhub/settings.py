@@ -41,6 +41,9 @@ INSTALLED_APPS = [
     "orders",
     "payments",
     "contact",
+
+    "cloudinary_storage",
+"cloudinary",
 ]
 
 MIDDLEWARE = [
@@ -74,9 +77,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "foodhub.wsgi.application"
 
+DB_ENGINE = os.getenv(
+    "DB_ENGINE",
+    "django.db.backends.mysql"
+)
+
 DATABASES = {
     "default": {
-        "ENGINE": "django_tidb",
+        "ENGINE": DB_ENGINE,
         "NAME": os.getenv("DB_NAME"),
         "USER": os.getenv("DB_USER"),
         "PASSWORD": os.getenv("DB_PASSWORD"),
@@ -84,7 +92,11 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "3307"),
         "OPTIONS": {
             "charset": "utf8mb4",
-            "ssl_mode": "REQUIRED",
+            **(
+                {"ssl_mode": "REQUIRED"}
+                if DB_ENGINE == "django_tidb"
+                else {}
+            ),
         },
         "CONN_MAX_AGE": 60,
     }
@@ -118,6 +130,24 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+    "SECURE": True,
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
