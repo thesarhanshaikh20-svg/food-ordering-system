@@ -1,8 +1,7 @@
-
 import { Link } from "react-router-dom";
 import { FaShoppingCart, FaStar } from "react-icons/fa";
 
-import "../Styles/Foodcard.css";
+import "../Styles/FoodCard.css";
 
 function Foodcard({ food, onAddToCart }) {
   if (!food) return null;
@@ -21,9 +20,7 @@ function Foodcard({ food, onAddToCart }) {
           }}
         />
 
-        <span className="food-card-category">
-          {food.category}
-        </span>
+        <span className="food-card-category">{food.category}</span>
       </div>
 
       <div className="food-card-content">
@@ -37,9 +34,7 @@ function Foodcard({ food, onAddToCart }) {
 
         <h4>{food.name}</h4>
 
-        <h5 className="food-card-price">
-          ₹{food.price}
-        </h5>
+        <h5 className="food-card-price">₹{food.price}</h5>
 
         <div className="food-card-buttons">
           <Link
